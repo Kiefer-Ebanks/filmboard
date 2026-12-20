@@ -24,6 +24,7 @@ import IdeasPage from "./pages/IdeasPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
 import NewIdeaPage from "./pages/NewIdeaPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
+import SettingsPage from "./pages/SettingsPage.tsx";
 
 export default function App() {
   return (
@@ -44,7 +45,7 @@ export default function App() {
             <Route index element={<IdeasPage />} />
             <Route path="new" element={<NewIdeaPage />} />
             <Route path="inbox" element={<ComingSoonPage title="Inbox" phase={1} />} />
-            <Route path="settings" element={<ComingSoonPage title="Settings" phase={0} />} />
+            <Route path="settings" element={<SettingsPage />} />
             <Route path="ideas/:ideaId">
               {/* One route per idea section; the overview is the "index" (empty path) */}
               {IDEA_SECTIONS.map((s) =>

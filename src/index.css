@@ -637,3 +637,7 @@ select {
   border-radius: 50%;
   background: var(--accent);
 }
+
+.card-title {
+  font-size: 18px;
+}
