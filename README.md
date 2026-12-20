@@ -20,3 +20,10 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm run build`   | Type-checks and builds the app into `dist/`    |
 | `npm run preview` | Serves the built `dist/` folder to try it out  |
 | `npm run lint`    | Checks the code for common mistakes            |
+
+## Deploying (Vercel)
+
+`vercel.json` holds the hosting settings:
+
+- **rewrites**: any URL without a file extension (like `/ideas/abc/timeline`) serves `index.html`, so React Router can show the right screen when you open a link directly.
+- **headers**: `sw.js` (the service worker) is never cached by the browser, so new versions are picked up straight away; the manifest is sent with its proper content type.
