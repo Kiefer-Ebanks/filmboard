@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local settings with your own Supabase values (see .env.example)
+.env
+.env.local
