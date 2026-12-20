@@ -429,3 +429,23 @@ select {
     display: none;
   }
 }
+
+/* ---- "New version" banner (components/UpdateBanner.tsx) ---- */
+
+/* Centred near the top so it never covers the tab bar or the + button. */
+.update-banner {
+  position: fixed;
+  z-index: 10;
+  top: calc(var(--space-3) + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 2 * var(--space-4)));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.update-banner span {
+  flex: 1 1 200px;
+}

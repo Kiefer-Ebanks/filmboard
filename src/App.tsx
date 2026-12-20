@@ -12,6 +12,7 @@
 
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import DoodleBackground from "./components/DoodleBackground.tsx";
+import UpdateBanner from "./components/UpdateBanner.tsx";
 import AppShell from "./layout/AppShell.tsx";
 import { IDEA_SECTIONS } from "./layout/sections.ts";
 import ComingSoonPage from "./pages/ComingSoonPage.tsx";
@@ -21,6 +22,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <DoodleBackground />
+      <UpdateBanner />
       <Routes>
         {/* Every route nested here is drawn inside the AppShell's <Outlet /> */}
         <Route element={<AppShell />}>
