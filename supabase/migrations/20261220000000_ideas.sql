@@ -74,6 +74,11 @@ create trigger ideas_sync_stamp
 
 alter table public.ideas enable row level security;
 
+-- Let logged-in users reach the table at all (the policies below then narrow
+-- it to their own rows). Supabase usually grants this by default; saying it
+-- here makes sure. Logged-out visitors ("anon") get no access.
+grant select, insert, update on public.ideas to authenticated;
+
 create policy "Read own ideas" on public.ideas
   for select to authenticated
   using ((select auth.uid()) = user_id);
