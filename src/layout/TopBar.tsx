@@ -7,9 +7,12 @@
 
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon.tsx";
+import { useIdea } from "../data/ideas.ts";
 import QuickAddButton from "./QuickAddButton.tsx";
 
 export default function TopBar({ ideaId }: { ideaId?: string }) {
+  // Inside an idea, the title shows the idea's name (read from the device database).
+  const idea = useIdea(ideaId);
   return (
     <header className="top-bar">
       {ideaId ? (
@@ -21,7 +24,7 @@ export default function TopBar({ ideaId }: { ideaId?: string }) {
 
       {/* The title. Inside an idea it links to the idea's overview. */}
       <Link to={ideaId ? `/ideas/${ideaId}` : "/"} className="top-bar-title">
-        {ideaId ? "Overview" : "FilmBoard"}
+        {ideaId ? (idea?.title ?? "") : "FilmBoard"}
       </Link>
 
       <div className="top-bar-actions">

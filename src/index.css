@@ -266,6 +266,11 @@ select {
   /* Paper-coloured backing so the title stays readable over the doodles. */
   background: var(--bg);
   padding: 0 var(--space-1);
+  /* Long idea names stay on one line and end in "..." instead of wrapping. */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .top-bar-title:hover {
@@ -448,4 +453,101 @@ select {
 
 .update-banner span {
   flex: 1 1 200px;
+}
+
+/* ---- Forms ---- */
+
+/* A label above its input. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.field legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+.field .input {
+  font-weight: 400;
+}
+
+.textarea {
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+
+/* A row of pill buttons where one is chosen (radio buttons underneath). */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.segment.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+/* Keyboard users still see where focus is on the hidden radio buttons. */
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+/* Headings that sit straight on the doodles get a paper-coloured backing. */
+.on-paper {
+  align-self: flex-start;
+  background: var(--bg);
+  padding: 0 var(--space-1);
+}
+
+/* ---- Ideas list ---- */
+
+.idea-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  /* One column on phones; as many 280px+ columns as fit on desktop. */
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.idea-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  height: 100%;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.idea-card:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.idea-card-title {
+  font-size: 20px;
+  line-height: 1.2;
 }

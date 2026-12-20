@@ -16,6 +16,9 @@ import UpdateBanner from "./components/UpdateBanner.tsx";
 import AppShell from "./layout/AppShell.tsx";
 import { IDEA_SECTIONS } from "./layout/sections.ts";
 import ComingSoonPage from "./pages/ComingSoonPage.tsx";
+import IdeaOverviewPage from "./pages/IdeaOverviewPage.tsx";
+import IdeasPage from "./pages/IdeasPage.tsx";
+import NewIdeaPage from "./pages/NewIdeaPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
 
 export default function App() {
@@ -26,15 +29,15 @@ export default function App() {
       <Routes>
         {/* Every route nested here is drawn inside the AppShell's <Outlet /> */}
         <Route element={<AppShell />}>
-          <Route index element={<ComingSoonPage title="Your ideas" phase={1} />} />
-          <Route path="new" element={<ComingSoonPage title="New idea" phase={1} />} />
+          <Route index element={<IdeasPage />} />
+          <Route path="new" element={<NewIdeaPage />} />
           <Route path="inbox" element={<ComingSoonPage title="Inbox" phase={1} />} />
           <Route path="settings" element={<ComingSoonPage title="Settings" phase={0} />} />
           <Route path="ideas/:ideaId">
             {/* One route per idea section; the overview is the "index" (empty path) */}
             {IDEA_SECTIONS.map((s) =>
               s.path === "" ? (
-                <Route key="overview" index element={<ComingSoonPage title={s.label} phase={s.phase} />} />
+                <Route key="overview" index element={<IdeaOverviewPage />} />
               ) : (
                 <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />
               ),
