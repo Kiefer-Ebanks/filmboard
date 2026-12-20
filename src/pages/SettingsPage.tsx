@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.tsx";
 import { useSync, type SyncStatus } from "../data/SyncProvider.tsx";
-import { supabase } from "../lib/supabase.ts";
+import { isSupabaseConfigured, supabase } from "../lib/supabase.ts";
 
 // A plain-English sentence for each sync status.
 const STATUS_TEXT: Record<SyncStatus, string> = {
@@ -19,7 +19,12 @@ const STATUS_TEXT: Record<SyncStatus, string> = {
 // Turns an ISO time into something like "20 Dec, 21:58".
 function formatTime(iso: string | null) {
   if (!iso) return "never";
-  return new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 // True when the app was opened from the home screen rather than in a browser tab.
@@ -71,26 +76,31 @@ export default function SettingsPage() {
       <div className="card stack">
         <h2 className="card-title">Account</h2>
         <p>Signed in as {email ?? "unknown"}</p>
-        <form className="stack" onSubmit={handlePassword}>
-          <label className="field">
-            <span>New password</span>
-            <input
-              className="input"
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-          </label>
-          {passwordMessage ? <p role="status">{passwordMessage}</p> : null}
-          <button type="submit" className="button" disabled={newPassword.length < 8 || status === "offline"}>
-            Change password
-          </button>
-        </form>
-        <button type="button" className="button" onClick={handleSignOut}>
-          Sign out
-        </button>
+        {/* Password and sign-out only make sense once Supabase is connected */}
+        {isSupabaseConfigured ? (
+          <>
+            <form className="stack" onSubmit={handlePassword}>
+              <label className="field">
+                <span>New password</span>
+                <input
+                  className="input"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </label>
+              {passwordMessage ? <p role="status">{passwordMessage}</p> : null}
+              <button type="submit" className="button" disabled={newPassword.length < 8 || status === "offline"}>
+                Change password
+              </button>
+            </form>
+            <button type="button" className="button" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </>
+        ) : null}
       </div>
 
       <div className="card stack">
@@ -108,8 +118,8 @@ export default function SettingsPage() {
               <strong>Android:</strong> in Chrome, open the ⋮ menu and tap <strong>Install app</strong>.
             </p>
             <p>
-              <strong>Mac or Windows:</strong> in Chrome or Edge, click the install icon at the right of the address bar.
-              In Safari on a Mac, choose File, then <strong>Add to Dock</strong>.
+              <strong>Mac or Windows:</strong> in Chrome or Edge, click the install icon at the right of the address
+              bar. In Safari on a Mac, choose File, then <strong>Add to Dock</strong>.
             </p>
           </>
         )}
