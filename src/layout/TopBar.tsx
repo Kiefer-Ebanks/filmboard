@@ -7,6 +7,7 @@
 
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon.tsx";
+import SyncBadge from "../components/SyncBadge.tsx";
 import { useIdea } from "../data/ideas.ts";
 import QuickAddButton from "./QuickAddButton.tsx";
 
@@ -28,6 +29,7 @@ export default function TopBar({ ideaId }: { ideaId?: string }) {
       </Link>
 
       <div className="top-bar-actions">
+        <SyncBadge />
         <Link to="/settings" className="button icon-button phone-only" aria-label="Settings">
           <Icon name="settings" />
         </Link>

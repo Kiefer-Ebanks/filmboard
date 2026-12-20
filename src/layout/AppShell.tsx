@@ -17,6 +17,7 @@
 // The quick add (+) button lives inside the bars, never floating over content.
 
 import { Outlet, useMatch } from "react-router-dom";
+import { SyncProvider } from "../data/SyncProvider.tsx";
 import Sidebar from "./Sidebar.tsx";
 import TabBar from "./TabBar.tsx";
 import TopBar from "./TopBar.tsx";
@@ -28,16 +29,20 @@ export default function AppShell() {
   const ideaId = ideaMatch?.params.ideaId;
 
   return (
-    <div className="shell">
-      <Sidebar ideaId={ideaId} />
-      <div className="shell-main">
-        <TopBar ideaId={ideaId} />
-        {/* <Outlet /> is where React Router draws the current page */}
-        <main className="shell-content">
-          <Outlet />
-        </main>
-        <TabBar ideaId={ideaId} />
+    // SyncProvider starts syncing once you're signed in, and lets the
+    // sync badge and Settings read the sync status.
+    <SyncProvider>
+      <div className="shell">
+        <Sidebar ideaId={ideaId} />
+        <div className="shell-main">
+          <TopBar ideaId={ideaId} />
+          {/* <Outlet /> is where React Router draws the current page */}
+          <main className="shell-content">
+            <Outlet />
+          </main>
+          <TabBar ideaId={ideaId} />
+        </div>
       </div>
-    </div>
+    </SyncProvider>
   );
 }

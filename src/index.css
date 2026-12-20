@@ -590,3 +590,50 @@ select {
   cursor: pointer;
   min-height: var(--tap);
 }
+
+/* ---- Sync badge (components/SyncBadge.tsx) ---- */
+
+.sync-badge {
+  position: relative;
+}
+
+.sync-synced {
+  color: var(--accent);
+}
+
+.sync-offline,
+.sync-off {
+  color: var(--text-muted);
+}
+
+.sync-error {
+  color: var(--danger);
+}
+
+/* Gentle pulse while syncing. Turned off for people who ask for less motion. */
+.sync-syncing svg {
+  animation: sync-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sync-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-syncing svg {
+    animation: none;
+  }
+}
+
+/* Purple dot in the corner = changes waiting to be sent. */
+.sync-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
