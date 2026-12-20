@@ -109,11 +109,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // user, but only while the device is offline. Online with no login means the
   // login really ended, so the app sends you back to the sign-in screen.
   const fallback = !session && !navigator.onLine ? offlineUser : null;
+  // Before Supabase is set up (no .env.local yet) there's nothing to log in to,
+  // so the app runs in "this device only" mode and you can still try it out.
+  const deviceOnly = !isSupabaseConfigured ? { id: "device-only", email: "Not connected (this device only)" } : null;
   const value: AuthState = {
     loading,
     session,
-    userId: session?.user.id ?? fallback?.id ?? null,
-    email: session?.user.email ?? fallback?.email ?? null,
+    userId: session?.user.id ?? fallback?.id ?? deviceOnly?.id ?? null,
+    email: session?.user.email ?? fallback?.email ?? deviceOnly?.email ?? null,
     signIn,
     sendPasswordReset,
     signOut,
