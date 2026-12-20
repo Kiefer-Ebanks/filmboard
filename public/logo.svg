@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Source image for the app icons. Run `npm run icons` after editing it. -->
+  <!-- Full purple square so the maskable/home-screen versions have no white corners. -->
+  <rect width="512" height="512" fill="#5b5bd6"/>
+  <!-- A storyboard frame: box, horizon, a figure and a mountain, like the doodles -->
+  <g fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="116" y="146" width="280" height="196" rx="14"/>
+    <path d="M116 286h280"/>
+    <circle cx="200" cy="226" r="20"/>
+    <path d="M200 246v40"/>
+    <path d="M276 286l42-62l46 62"/>
+    <path d="M150 390h212"/>
+  </g>
+</svg>
