@@ -194,3 +194,238 @@ select {
 .doodle-background svg {
   display: block;
 }
+
+/* ---- Small helpers ---- */
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* Stacks children vertically with an even gap. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---- App shell (see layout/AppShell.tsx) ---- */
+
+/* The whole signed-in app. It sits above the doodle background (z-index 1). */
+.shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+}
+
+/* Everything right of the sidebar: top bar, scrolling content, tab bar. */
+.shell-main {
+  flex: 1;
+  min-width: 0; /* lets long content shrink instead of overflowing */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Only this part scrolls, so the top bar and tab bar stay put. */
+.shell-content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* A page's content column: comfortable reading width, centred on desktop. */
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.page-title {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+/* ---- Top bar ---- */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* Extra top padding so nothing hides under the iPhone notch. */
+  padding: calc(var(--space-3) + var(--safe-top)) var(--space-4) var(--space-2);
+}
+
+.top-bar-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  /* Paper-coloured backing so the title stays readable over the doodles. */
+  background: var(--bg);
+  padding: 0 var(--space-1);
+}
+
+.top-bar-title:hover {
+  color: var(--text);
+}
+
+.top-bar-actions {
+  margin-left: auto; /* pushes the actions to the right edge */
+  display: flex;
+  gap: var(--space-2);
+}
+
+.icon-button {
+  width: var(--tap);
+  padding: 0;
+}
+
+/* ---- Quick add (+) ---- */
+
+.quick-add {
+  border: 0;
+  background: var(--accent);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.quick-add:hover {
+  background: var(--accent-strong);
+}
+
+/* In the phone tab bar: a 48px rounded square in the middle. */
+.quick-add-tab {
+  justify-self: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+/* In the desktop top bar: a normal-sized purple button with the word "New". */
+.quick-add-toolbar {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+}
+
+/* ---- Phone tab bar ---- */
+
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* 2 tabs, +, 2 tabs */
+  align-items: center;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  /* Extra bottom padding so tabs sit above the iPhone home bar. */
+  padding: 6px 8px calc(6px + var(--safe-bottom));
+}
+
+.tab-bar-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* tab, +, tab */
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--tap);
+  font-size: 11px;
+  text-decoration: none;
+  color: var(--text-muted);
+}
+
+/* NavLink adds .active to the tab for the current page. */
+.tab.active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---- Desktop sidebar ---- */
+
+.sidebar {
+  width: 232px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  padding: 0 var(--space-2);
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-heading {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sidebar-link:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.sidebar-link.active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.sidebar-bottom {
+  margin-top: auto; /* sticks this group to the bottom of the sidebar */
+}
+
+/* ---- Switching between the phone and desktop layouts ---- */
+/* 900px matches DESKTOP_MIN_WIDTH in layout/sections.ts. */
+
+@media (max-width: 899px) {
+  .sidebar,
+  .desktop-only {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .tab-bar,
+  .phone-only {
+    display: none;
+  }
+}
