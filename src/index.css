@@ -180,3 +180,17 @@ select {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---- Doodle background (see components/DoodleBackground.tsx) ---- */
+
+/* Fixed to the window so it stays put while the content scrolls over it. */
+.doodle-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none; /* clicks pass straight through to the app */
+}
+
+.doodle-background svg {
+  display: block;
+}
