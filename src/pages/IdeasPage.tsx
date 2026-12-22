@@ -82,9 +82,16 @@ export default function IdeasPage() {
     <section className="page">
       <div className="page-head">
         <h1 className="page-title on-paper">{showArchived ? "Archived ideas" : "Your ideas"}</h1>
-        <button type="button" className="button" onClick={() => setShowArchived(!showArchived)}>
-          {showArchived ? "Back to ideas" : "Show archived"}
-        </button>
+        <div className="button-row">
+          {!showArchived ? (
+            <Link to="/new" className="button button-primary">
+              New idea
+            </Link>
+          ) : null}
+          <button type="button" className="button" onClick={() => setShowArchived(!showArchived)}>
+            {showArchived ? "Back to ideas" : "Show archived"}
+          </button>
+        </div>
       </div>
 
       {/* undefined = still reading the on-device database (takes a few ms) */}
