@@ -641,3 +641,68 @@ select {
 .card-title {
   font-size: 18px;
 }
+
+/* ---- Sheets (components/Sheet.tsx) ---- */
+
+/* Phone: a panel attached to the bottom edge, full width, rounded top corners. */
+.sheet {
+  margin: auto auto 0; /* push to the bottom of the screen */
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 -4px 24px rgba(25, 35, 55, 0.12);
+}
+
+.sheet::backdrop {
+  background: rgba(31, 41, 55, 0.35); /* dims the screen behind */
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet-title {
+  font-size: 18px;
+}
+
+/* Desktop: a centred box instead of a bottom panel. */
+@media (min-width: 900px) {
+  .sheet {
+    margin: auto;
+    width: min(520px, calc(100% - 48px));
+    border-radius: var(--radius-lg);
+  }
+
+  .sheet-body {
+    padding-bottom: var(--space-4);
+  }
+}
+
+/* A list of full-width choices inside a sheet (e.g. Pin, Archive, Delete). */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.choice-list .button {
+  justify-content: flex-start;
+}
+
+.button-danger {
+  color: var(--danger);
+}
