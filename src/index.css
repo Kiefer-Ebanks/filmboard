@@ -738,3 +738,54 @@ select {
   user-select: none;
   -webkit-touch-callout: none; /* no iPhone link preview on long-press */
 }
+
+/* ---- Idea overview ---- */
+
+/* Two fields side by side (stack on narrow phones). */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+/* Native dropdowns get the same look as text boxes. */
+select.input {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+/* ---- Notes ---- */
+
+.note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+}
+
+.note .link-button {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+}
+
+.note-body {
+  white-space: pre-wrap; /* keep the line breaks you typed */
+}
