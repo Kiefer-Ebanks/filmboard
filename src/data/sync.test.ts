@@ -10,18 +10,29 @@ import { syncOnce, type RemoteStore } from "./sync.ts";
 // A fake cloud: a map of records per table. Like the real one, it stamps a
 // syncedAt time on every record it receives, and pull() filters by it.
 class FakeRemote implements RemoteStore {
-  rows = new Map<string, SyncedRecord & { syncedAt: string }>();
+  // One map of rows per table, like separate tables in the real database.
+  tables = new Map<SyncedTableName, Map<string, SyncedRecord & { syncedAt: string }>>();
   private clock = 0;
 
-  async push(_table: SyncedTableName, records: SyncedRecord[]) {
+  // The "ideas" table, which most tests look at.
+  get rows() {
+    return this.table("ideas");
+  }
+
+  table(name: SyncedTableName) {
+    if (!this.tables.has(name)) this.tables.set(name, new Map());
+    return this.tables.get(name)!;
+  }
+
+  async push(table: SyncedTableName, records: SyncedRecord[]) {
     for (const record of records) {
       this.clock += 1;
-      this.rows.set(record.id, { ...record, syncedAt: String(this.clock).padStart(6, "0") });
+      this.table(table).set(record.id, { ...record, syncedAt: String(this.clock).padStart(6, "0") });
     }
   }
 
-  async pull(_table: SyncedTableName, since: string | null) {
-    const changed = [...this.rows.values()].filter((row) => since === null || row.syncedAt > since);
+  async pull(table: SyncedTableName, since: string | null) {
+    const changed = [...this.table(table).values()].filter((row) => since === null || row.syncedAt > since);
     const latest = changed.reduce<string | null>((max, row) => (max === null || row.syncedAt > max ? row.syncedAt : max), since);
     // Strip syncedAt, which only exists in the cloud.
     return { records: changed.map(({ syncedAt: _syncedAt, ...record }) => record), latest };
@@ -67,6 +78,12 @@ describe("syncing with the cloud", () => {
       logline: "",
       format: "feature_film",
       stage: "capture",
+      theme: "",
+      genre: "",
+      centralQuestion: "",
+      pinned: 0,
+      archived: 0,
+      templateId: "",
     };
     await remote.push("ideas", [fromLaptop]);
 
@@ -100,5 +117,56 @@ describe("syncing with the cloud", () => {
     const second = await syncOnce(remote);
 
     expect(second).toEqual({ sent: 0, received: 0 });
+  });
+});
+
+describe("cleaning up deleted records", () => {
+  it("removes a deleted record from the device once the delete has synced", async () => {
+    const remote = new FakeRemote();
+    const idea = await createIdea({ title: "Cut this" });
+    await syncOnce(remote);
+    await updateIdea(idea.id, { deleted: 1 });
+
+    expect(await db.ideas.get(idea.id)).toBeDefined(); // still here until it syncs
+    await syncOnce(remote);
+
+    expect(await db.ideas.get(idea.id)).toBeUndefined(); // gone from the device
+    expect(remote.rows.get(idea.id)?.deleted).toBe(1); // the cloud keeps the marker for other devices
+  });
+
+  it("keeps a deleted record while its delete is still waiting to be sent", async () => {
+    const offline: RemoteStore = {
+      push: () => Promise.reject(new Error("offline")),
+      pull: () => Promise.reject(new Error("offline")),
+    };
+    const idea = await createIdea({ title: "Cut offline" });
+    await updateIdea(idea.id, { deleted: 1 });
+
+    await expect(syncOnce(offline)).rejects.toThrow();
+
+    expect((await db.ideas.get(idea.id))?.deleted).toBe(1);
+  });
+
+  it("removes this device's copy when another device deleted it", async () => {
+    const remote = new FakeRemote();
+    const idea = await createIdea({ title: "Shared" });
+    await syncOnce(remote);
+
+    // The laptop deletes it, later than our copy.
+    await remote.push("ideas", [{ ...idea, deleted: 1, updatedAt: "2999-01-01T00:00:00.000Z" }]);
+    await syncOnce(remote);
+
+    expect(await db.ideas.get(idea.id)).toBeUndefined();
+  });
+
+  it("doesn't store deletion markers for records this device never had", async () => {
+    const remote = new FakeRemote();
+    await remote.push("ideas", [
+      { id: "old", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", deleted: 1 },
+    ]);
+
+    await syncOnce(remote);
+
+    expect(await db.ideas.count()).toBe(0);
   });
 });

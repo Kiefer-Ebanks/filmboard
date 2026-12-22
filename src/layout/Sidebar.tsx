@@ -4,9 +4,11 @@
 
 import { Link, NavLink } from "react-router-dom";
 import Icon from "../components/Icon.tsx";
+import { useInboxCount } from "../data/notes.ts";
 import { IDEA_SECTIONS } from "./sections.ts";
 
 export default function Sidebar({ ideaId }: { ideaId?: string }) {
+  const inboxCount = useInboxCount(); // notes waiting to be filed
   return (
     <aside className="sidebar">
       <Link to="/" className="sidebar-logo">
@@ -20,6 +22,7 @@ export default function Sidebar({ ideaId }: { ideaId?: string }) {
         </NavLink>
         <NavLink to="/inbox" className="sidebar-link">
           <Icon name="inbox" /> Inbox
+          {inboxCount ? <span className="badge sidebar-badge">{inboxCount}</span> : null}
         </NavLink>
       </nav>
 

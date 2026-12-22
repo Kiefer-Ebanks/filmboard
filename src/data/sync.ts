@@ -8,6 +8,14 @@
 //      (by any device) and save them on this device, unless this device has a
 //      newer edit of the same record.
 //
+// Deleting: a delete is first saved as deleted = 1 (a "deletion marker"), so
+// it can travel to the cloud and your other devices like any other change.
+// Once the marker has been sent, this device removes the row for good
+// (purgeSynced below). When a marker arrives from the cloud, the row is removed
+// here too. The cloud keeps its markers for 30 days, so a device that was
+// offline still hears about the delete, then a daily job removes them (see the
+// purge migration in supabase/migrations/).
+//
 // Conflicts: if the same record was changed on two devices while both were
 // offline, the one with the later updatedAt wins ("last write wins"). For one
 // writer using a phone and a laptop that is rare; later phases keep a snapshot
@@ -80,7 +88,13 @@ async function pullChanges(remote: RemoteStore): Promise<number> {
         const local = await syncedTable(table).get(incoming.id);
         // Keep the local copy if it's newer (an edit not yet pushed).
         if (local && local.updatedAt > incoming.updatedAt) continue;
-        await syncedTable(table).put(incoming);
+        if (incoming.deleted === 1) {
+          // A deletion from another device: remove our copy (if we have one)
+          // instead of storing the marker.
+          if (local) await syncedTable(table).delete(incoming.id);
+        } else {
+          await syncedTable(table).put(incoming);
+        }
         received += 1;
       }
       if (latest) await db.meta.put({ key: lastPullKey(table), value: latest });
@@ -90,8 +104,30 @@ async function pullChanges(remote: RemoteStore): Promise<number> {
 }
 
 // Run one full sync: push first (so the cloud has our edits), then pull.
+// Remove rows marked deleted whose deletion has already been sent (they no
+// longer have an outbox entry), so the device database doesn't keep growing.
+// Returns how many rows were removed.
+export async function purgeSynced(): Promise<number> {
+  let removed = 0;
+  for (const table of SYNCED_TABLES) {
+    await db.transaction("rw", [syncedTable(table), db.outbox], async () => {
+      // (A full scan is fine: one writer's tables stay small.)
+      const deleted = await syncedTable(table).filter((record) => record.deleted === 1).toArray();
+      for (const record of deleted) {
+        const waiting = await db.outbox.where("[table+recordId]").equals([table, record.id]).count();
+        if (waiting === 0) {
+          await syncedTable(table).delete(record.id);
+          removed += 1;
+        }
+      }
+    });
+  }
+  return removed;
+}
+
 export async function syncOnce(remote: RemoteStore): Promise<{ sent: number; received: number }> {
   const sent = await pushOutbox(remote);
+  await purgeSynced(); // deletions that just reached the cloud can go from this device
   const received = await pullChanges(remote);
   await db.meta.put({ key: "lastSyncAt", value: new Date().toISOString() });
   return { sent, received };

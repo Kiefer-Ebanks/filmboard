@@ -2,8 +2,8 @@
 // The real RemoteStore (see sync.ts): sends and fetches records from Supabase.
 //
 // The app and the database name things differently:
-//   app (TypeScript):  updatedAt, createdAt, deleted: 0 | 1
-//   database (SQL):    updated_at, created_at, deleted: true | false
+//   app (TypeScript):  updatedAt, ideaId, deleted: 0 | 1
+//   database (SQL):    updated_at, idea_id, deleted: true | false
 // so this file translates in both directions.
 
 import { supabase } from "../lib/supabase.ts";
@@ -29,13 +29,16 @@ function toCamel(key: string): string {
   return key.replace(/_([a-z])/g, (_match, letter: string) => letter.toUpperCase());
 }
 
+// Yes/no fields. The app stores them as 1/0 (IndexedDB can't index true/false),
+// the database as true/false.
+const FLAG_FIELDS = ["deleted", "pinned", "archived"];
+
 // App record -> database row.
 function toRow(record: SyncedRecord): Record<string, unknown> {
   const row: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(record)) {
-    row[toSnake(key)] = value;
+    row[toSnake(key)] = FLAG_FIELDS.includes(key) ? value === 1 : value;
   }
-  row.deleted = record.deleted === 1;
   return row;
 }
 
@@ -44,9 +47,8 @@ function toRecord(row: Record<string, unknown>): SyncedRecord {
   const record: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(row)) {
     if (key === "user_id" || key === "synced_at") continue;
-    record[toCamel(key)] = value;
+    record[toCamel(key)] = FLAG_FIELDS.includes(key) ? (value ? 1 : 0) : value;
   }
-  record.deleted = row.deleted ? 1 : 0;
   // Postgres returns times like "2026-12-20T21:00:00.123+00:00". Turn them back
   // into the app's format ("...Z") so time comparisons in sync.ts stay correct.
   record.createdAt = new Date(row.created_at as string).toISOString();
