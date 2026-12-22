@@ -24,6 +24,7 @@ import IdeasPage from "./pages/IdeasPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
 import NewIdeaPage from "./pages/NewIdeaPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
+import RoadmapPage from "./pages/RoadmapPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 
 export default function App() {
@@ -51,6 +52,8 @@ export default function App() {
               {IDEA_SECTIONS.map((s) =>
                 s.path === "" ? (
                   <Route key="overview" index element={<IdeaOverviewPage />} />
+                ) : s.path === "roadmap" ? (
+                  <Route key="roadmap" path="roadmap" element={<RoadmapPage />} />
                 ) : (
                   <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />
                 ),

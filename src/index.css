@@ -497,6 +497,7 @@ select {
   padding: 0 var(--space-3);
   border: 1px solid var(--border);
   border-radius: 999px;
+  background: var(--surface); /* also used on <button>, which is grey by default */
   font-weight: 400;
   cursor: pointer;
 }
@@ -788,4 +789,178 @@ select.input {
 
 .note-body {
   white-space: pre-wrap; /* keep the line breaks you typed */
+}
+
+/* ---- Premise strip (components/PremiseStrip.tsx) ---- */
+
+.premise-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--accent); /* purple edge marks it as "pinned" */
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.premise-strip:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+/* ---- Roadmap ---- */
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-2);
+}
+
+.template-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.template-card:hover {
+  border-color: var(--accent);
+}
+
+.act-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The act name looks like a heading but is a button (tap to rename). */
+.act-title {
+  border: 0;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  min-height: 32px;
+}
+
+.beat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* A beat: handle | number | title and summary | status */
+.beat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-1);
+  touch-action: manipulation;
+}
+
+.beat-card.dragging {
+  position: relative;
+  z-index: 2; /* the dragged card floats above the others */
+  box-shadow: 0 8px 24px rgba(25, 35, 55, 0.18);
+  border-color: var(--accent);
+}
+
+/* Planned beats look like the dashed "to do" cards in the chosen design. */
+.beat-planned {
+  border-style: dashed;
+  border-color: #b7bdf0;
+}
+
+.beat-handle {
+  flex-shrink: 0;
+  width: 32px;
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: grab;
+  touch-action: none; /* lets dnd-kit take over touch on the handle only */
+}
+
+.beat-number {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.beat-planned .beat-number {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.beat-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 0;
+  background: none;
+  padding: var(--space-1) 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.beat-summary {
+  font-size: 13px;
+  /* Show at most two lines of the summary on the card. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.status-chip {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.status-drafting {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.status-done {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.add-beat {
+  align-self: flex-start;
+  border-style: dashed;
 }
