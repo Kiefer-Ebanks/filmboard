@@ -1,6 +1,643 @@
 /* File: index.css */
-/* Global styles for the whole app. Design tokens are added in a later commit. */
+/* Global styles for the whole app.                                        */
+/* Everything visual starts from the design tokens in :root, so changing a */
+/* colour or size here changes it everywhere. Components use var(--name).  */
+
+/* Fonts are bundled with the app (not loaded from Google), so they still work offline. */
+@import "@fontsource/courier-prime/latin-400.css";
+@import "@fontsource/courier-prime/latin-700.css";
+@import "@fontsource/architects-daughter/latin-400.css";
+
+:root {
+  /* ---- Type ---- */
+  --font-body: "Courier Prime", "Courier New", Courier, monospace; /* main typewriter font */
+  --font-hand: "Architects Daughter", cursive; /* handwriting, only for background doodles */
+
+  /* ---- Colours (same palette as the old FilmBoard app) ---- */
+  --bg: #f6f7fb; /* page background, sits behind the doodles */
+  --surface: #ffffff; /* cards, bars and panels */
+  --surface-muted: #f1f4f9; /* subtle fills, e.g. hovered rows */
+  --text: #1f2937; /* main text */
+  --text-muted: #6b7280; /* secondary text and inactive tabs */
+  --border: #d8dee8; /* card and input borders */
+  --accent: #5b5bd6; /* FilmBoard purple: buttons, active tab, links */
+  --accent-strong: #4747b7; /* darker purple for hover and text on light purple */
+  --accent-soft: #e8e9ff; /* pale purple for chips and highlights */
+  --danger: #b42318; /* errors and warnings */
+  --ink: #374151; /* pencil colour of the doodles */
+
+  /* ---- Shape and depth ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 2px 8px rgba(25, 35, 55, 0.06);
+
+  /* ---- Spacing scale (use these instead of random pixel values) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* ---- Touch ---- */
+  --tap: 44px; /* smallest comfortable tap target on a phone (Apple guideline) */
+
+  /* ---- iPhone safe areas (notch at the top, home bar at the bottom) ---- */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Make width/height include padding and borders, which makes layouts predictable. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
 
 body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  /* Stops iOS from enlarging text when the phone is rotated. */
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+h1,
+h2,
+h3,
+p {
   margin: 0;
+}
+
+/* Form controls don't inherit the page font by default, so we force it. */
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---- Reusable building blocks ---- */
+
+/* A white rounded card. Cards are solid so they cover the doodle background. */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+}
+
+/* Default button: white with a grey border; turns purple-bordered on hover. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Main action button: filled purple. */
+.button-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+/* Text inputs share one look. 16px font stops iPhone Safari zooming in on focus. */
+.input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 16px;
+}
+
+.input:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* Small pill label, e.g. "Short film · Drafting". */
+.chip {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* Text that is read by screen readers but not shown on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Doodle background (see components/DoodleBackground.tsx) ---- */
+
+/* Fixed to the window so it stays put while the content scrolls over it. */
+.doodle-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none; /* clicks pass straight through to the app */
+}
+
+.doodle-background svg {
+  display: block;
+}
+
+/* ---- Small helpers ---- */
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* Stacks children vertically with an even gap. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---- App shell (see layout/AppShell.tsx) ---- */
+
+/* The whole signed-in app. It sits above the doodle background (z-index 1). */
+.shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+}
+
+/* Everything right of the sidebar: top bar, scrolling content, tab bar. */
+.shell-main {
+  flex: 1;
+  min-width: 0; /* lets long content shrink instead of overflowing */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Only this part scrolls, so the top bar and tab bar stay put. */
+.shell-content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* A page's content column: comfortable reading width, centred on desktop. */
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.page-title {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+/* ---- Top bar ---- */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* Extra top padding so nothing hides under the iPhone notch. */
+  padding: calc(var(--space-3) + var(--safe-top)) var(--space-4) var(--space-2);
+}
+
+.top-bar-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  /* Paper-coloured backing so the title stays readable over the doodles. */
+  background: var(--bg);
+  padding: 0 var(--space-1);
+  /* Long idea names stay on one line and end in "..." instead of wrapping. */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-bar-title:hover {
+  color: var(--text);
+}
+
+.top-bar-actions {
+  margin-left: auto; /* pushes the actions to the right edge */
+  display: flex;
+  gap: var(--space-2);
+}
+
+.icon-button {
+  width: var(--tap);
+  padding: 0;
+}
+
+/* ---- Quick add (+) ---- */
+
+.quick-add {
+  border: 0;
+  background: var(--accent);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.quick-add:hover {
+  background: var(--accent-strong);
+}
+
+/* In the phone tab bar: a 48px rounded square in the middle. */
+.quick-add-tab {
+  justify-self: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+/* In the desktop top bar: a normal-sized purple button with the word "New". */
+.quick-add-toolbar {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+}
+
+/* ---- Phone tab bar ---- */
+
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* 2 tabs, +, 2 tabs */
+  align-items: center;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  /* Extra bottom padding so tabs sit above the iPhone home bar. */
+  padding: 6px 8px calc(6px + var(--safe-bottom));
+}
+
+.tab-bar-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* tab, +, tab */
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--tap);
+  font-size: 11px;
+  text-decoration: none;
+  color: var(--text-muted);
+}
+
+/* NavLink adds .active to the tab for the current page. */
+.tab.active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---- Desktop sidebar ---- */
+
+.sidebar {
+  width: 232px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  padding: 0 var(--space-2);
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-heading {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sidebar-link:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.sidebar-link.active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.sidebar-bottom {
+  margin-top: auto; /* sticks this group to the bottom of the sidebar */
+}
+
+/* ---- Switching between the phone and desktop layouts ---- */
+/* 900px matches DESKTOP_MIN_WIDTH in layout/sections.ts. */
+
+@media (max-width: 899px) {
+  .sidebar,
+  .desktop-only {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .tab-bar,
+  .phone-only {
+    display: none;
+  }
+}
+
+/* ---- "New version" banner (components/UpdateBanner.tsx) ---- */
+
+/* Centred near the top so it never covers the tab bar or the + button. */
+.update-banner {
+  position: fixed;
+  z-index: 10;
+  top: calc(var(--space-3) + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 2 * var(--space-4)));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.update-banner span {
+  flex: 1 1 200px;
+}
+
+/* ---- Forms ---- */
+
+/* A label above its input. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.field legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+.field .input {
+  font-weight: 400;
+}
+
+.textarea {
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+
+/* A row of pill buttons where one is chosen (radio buttons underneath). */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.segment.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+/* Keyboard users still see where focus is on the hidden radio buttons. */
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+/* Headings that sit straight on the doodles get a paper-coloured backing. */
+.on-paper {
+  align-self: flex-start;
+  background: var(--bg);
+  padding: 0 var(--space-1);
+}
+
+/* ---- Ideas list ---- */
+
+.idea-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  /* One column on phones; as many 280px+ columns as fit on desktop. */
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.idea-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  height: 100%;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.idea-card:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.idea-card-title {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+/* ---- Login page ---- */
+
+.login {
+  position: relative;
+  z-index: 1; /* above the doodles */
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: calc(var(--space-5) + var(--safe-top)) var(--space-4) calc(var(--space-5) + var(--safe-bottom));
+}
+
+.login-title {
+  align-self: center;
+  font-size: 34px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+.error-text {
+  color: var(--danger);
+}
+
+/* A button that looks like a plain link. */
+.link-button {
+  align-self: center;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: var(--tap);
+}
+
+/* ---- Sync badge (components/SyncBadge.tsx) ---- */
+
+.sync-badge {
+  position: relative;
+}
+
+.sync-synced {
+  color: var(--accent);
+}
+
+.sync-offline,
+.sync-off {
+  color: var(--text-muted);
+}
+
+.sync-error {
+  color: var(--danger);
+}
+
+/* Gentle pulse while syncing. Turned off for people who ask for less motion. */
+.sync-syncing svg {
+  animation: sync-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sync-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-syncing svg {
+    animation: none;
+  }
+}
+
+/* Purple dot in the corner = changes waiting to be sent. */
+.sync-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.card-title {
+  font-size: 18px;
 }

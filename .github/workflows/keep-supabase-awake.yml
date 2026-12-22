@@ -1,0 +1,37 @@
+# File: keep-supabase-awake.yml
+# Supabase pauses free projects after 7 days without activity. This GitHub
+# Action makes one tiny request to your database every day so that never
+# happens. It needs two repository secrets (GitHub > Settings > Secrets and
+# variables > Actions):
+#   SUPABASE_URL              - e.g. https://your-project-ref.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY  - the public sb_publishable_... key
+# The request is anonymous, so the database refuses to show any rows; that's
+# fine, because reaching the database is what counts as activity.
+
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # every day at 09:17 UTC
+  workflow_dispatch: # also adds a "Run workflow" button in the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the ideas table once
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "Secrets not set yet; skipping."
+            exit 0
+          fi
+          # Print only the HTTP status code. Any answer (even "permission denied")
+          # means the database was reached; a 000 means it couldn't be reached.
+          status=$(curl --silent --output /dev/null --write-out "%{http_code}" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/ideas?select=id&limit=1")
+          echo "Supabase answered with HTTP $status"
+          [ "$status" != "000" ]
