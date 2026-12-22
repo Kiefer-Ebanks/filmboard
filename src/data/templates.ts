@@ -114,6 +114,145 @@ export const ROADMAP_TEMPLATES: RoadmapTemplate[] = [
     ],
   },
   {
+    id: "story-circle",
+    name: "Story Circle",
+    description: "Dan Harmon's eight steps: a hero goes out, pays a price, comes back changed.",
+    acts: [
+      {
+        name: "Order",
+        beats: [
+          { title: "You", prompt: "A character in their zone of comfort." },
+          { title: "Need", prompt: "But they want something." },
+        ],
+      },
+      {
+        name: "Into the unknown",
+        beats: [
+          { title: "Go", prompt: "They enter an unfamiliar situation." },
+          { title: "Search", prompt: "They adapt to it, and struggle." },
+          { title: "Find", prompt: "They get what they wanted." },
+        ],
+      },
+      {
+        name: "Return",
+        beats: [
+          { title: "Take", prompt: "They pay a heavy price for it." },
+          { title: "Return", prompt: "They go back to where they started." },
+          { title: "Change", prompt: "Having changed." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "seven-point",
+    name: "Seven-point structure",
+    description: "Dan Wells's method: plan the ending first, then the hooks between.",
+    acts: [
+      {
+        name: "Beginning",
+        beats: [
+          { title: "Hook", prompt: "The starting state, the opposite of the resolution." },
+          { title: "Plot turn 1", prompt: "The call that sets the story moving." },
+          { title: "Pinch 1", prompt: "Pressure from the antagonist forces action." },
+        ],
+      },
+      { name: "Middle", beats: [{ title: "Midpoint", prompt: "The hero stops reacting and starts acting." }] },
+      {
+        name: "End",
+        beats: [
+          { title: "Pinch 2", prompt: "Everything goes wrong; the hero seems beaten." },
+          { title: "Plot turn 2", prompt: "The hero finds the last piece they need." },
+          { title: "Resolution", prompt: "The climax, and the end state." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "freytag",
+    name: "Freytag's Pyramid",
+    description: "The classic five-part rise and fall of a drama.",
+    acts: [
+      { name: "Exposition", beats: [{ title: "Exposition", prompt: "Who, where, when, and what's at stake." }] },
+      {
+        name: "Rising action",
+        beats: [
+          { title: "Inciting incident", prompt: "The spark that starts the conflict." },
+          { title: "Rising action", prompt: "Complications build tension." },
+        ],
+      },
+      { name: "Climax", beats: [{ title: "Climax", prompt: "The turning point, the peak of the pyramid." }] },
+      { name: "Falling action", beats: [{ title: "Falling action", prompt: "The consequences unfold." }] },
+      { name: "Denouement", beats: [{ title: "Denouement", prompt: "Loose ends are tied; a new normal." }] },
+    ],
+  },
+  {
+    id: "fichtean",
+    name: "Fichtean Curve",
+    description: "Start in trouble and keep escalating: crisis after crisis.",
+    acts: [
+      {
+        name: "Rising action",
+        beats: [
+          { title: "First crisis", prompt: "Open in the middle of trouble; backstory comes later." },
+          { title: "Second crisis", prompt: "A bigger problem, revealing more about the character." },
+          { title: "Third crisis", prompt: "The stakes climb again." },
+        ],
+      },
+      { name: "Climax", beats: [{ title: "Climax", prompt: "The biggest crisis of all." }] },
+      { name: "Falling action", beats: [{ title: "Falling action", prompt: "A short wind-down after the climax." }] },
+    ],
+  },
+  {
+    id: "eight-sequence",
+    name: "Eight-sequence structure",
+    description: "A feature film as eight 10 to 15 minute mini-movies.",
+    acts: [
+      {
+        name: "Act 1",
+        beats: [
+          { title: "A: Status quo and inciting incident", prompt: "The world, the hero, and what disrupts it." },
+          { title: "B: Predicament and lock-in", prompt: "The hero commits to the goal; no way back." },
+        ],
+      },
+      {
+        name: "Act 2",
+        beats: [
+          { title: "C: First obstacle", prompt: "The first real attempt, and what goes wrong." },
+          { title: "D: Midpoint", prompt: "A big reveal or reversal raises the stakes." },
+          { title: "E: Subplot and rising action", prompt: "Subplots tie in; pressure builds." },
+          { title: "F: Main culmination", prompt: "The lowest point, or a false victory." },
+        ],
+      },
+      {
+        name: "Act 3",
+        beats: [
+          { title: "G: New tension and twist", prompt: "A new plan, a final twist." },
+          { title: "H: Resolution", prompt: "The final confrontation and its aftermath." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "story-spine",
+    name: "Story Spine",
+    description: "Kenn Adams's fill-in-the-blanks outline, great for short stories.",
+    acts: [
+      {
+        name: "Story",
+        beats: [
+          { title: "Once upon a time", prompt: "Once upon a time there was..." },
+          { title: "Every day", prompt: "Every day, they..." },
+          { title: "One day", prompt: "One day..." },
+          { title: "Because of that (1)", prompt: "Because of that..." },
+          { title: "Because of that (2)", prompt: "Because of that..." },
+          { title: "Because of that (3)", prompt: "Because of that..." },
+          { title: "Until finally", prompt: "Until finally..." },
+          { title: "And ever since", prompt: "And ever since then..." },
+        ],
+      },
+    ],
+  },
+  {
     id: "kishotenketsu",
     name: "Kishōtenketsu",
     description: "Four parts built on a twist rather than a conflict.",
