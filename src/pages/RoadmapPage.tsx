@@ -8,6 +8,8 @@
 //     group moves it into that act. On a phone, press and hold the handle
 //     briefly before dragging, so ordinary scrolling still works.
 //   - Tap an act's name to rename it.
+//   - "Change template" switches to another story shape and keeps your work
+//     (see components/ChangeTemplate.tsx).
 //
 // Drag and drop uses dnd-kit, which handles mouse, touch and keyboard.
 
@@ -30,6 +32,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
+import ChangeTemplate from "../components/ChangeTemplate.tsx";
 import PremiseStrip from "../components/PremiseStrip.tsx";
 import Sheet from "../components/Sheet.tsx";
 import TextField from "../components/TextField.tsx";
@@ -180,6 +183,7 @@ type SheetState =
   | { kind: "add-beat"; act: string }
   | { kind: "add-act" }
   | { kind: "rename-act"; act: string; beatIds: string[] }
+  | { kind: "change-template" }
   | null;
 
 export default function RoadmapPage() {
@@ -263,7 +267,12 @@ export default function RoadmapPage() {
   return (
     <section className="page">
       <PremiseStrip idea={idea} />
-      <h1 className="page-title on-paper">Roadmap</h1>
+      <div className="page-head">
+        <h1 className="page-title on-paper">Roadmap</h1>
+        <button type="button" className="button" onClick={() => setSheet({ kind: "change-template" })}>
+          Change template
+        </button>
+      </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={beats.map((beat) => beat.id)} strategy={verticalListSortingStrategy}>
@@ -331,6 +340,10 @@ export default function RoadmapPage() {
             setSheet(null);
           }}
         />
+      </Sheet>
+
+      <Sheet open={sheet?.kind === "change-template"} onClose={() => setSheet(null)} title="Change template">
+        <ChangeTemplate ideaId={idea.id} beats={beats} onDone={() => setSheet(null)} />
       </Sheet>
 
       <Sheet open={sheet?.kind === "rename-act"} onClose={() => setSheet(null)} title="Rename act">
