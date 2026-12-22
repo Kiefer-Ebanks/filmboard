@@ -1019,3 +1019,16 @@ select.input {
   flex-direction: column;
   gap: var(--space-2);
 }
+
+/* The template currently in use, in the Change template list. */
+.template-card.current {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.current-chip {
+  margin-left: var(--space-2);
+  background: var(--accent);
+  color: #ffffff;
+  vertical-align: middle;
+}

@@ -343,7 +343,7 @@ export default function RoadmapPage() {
       </Sheet>
 
       <Sheet open={sheet?.kind === "change-template"} onClose={() => setSheet(null)} title="Change template">
-        <ChangeTemplate ideaId={idea.id} beats={beats} onDone={() => setSheet(null)} />
+        <ChangeTemplate idea={idea} beats={beats} onDone={() => setSheet(null)} />
       </Sheet>
 
       <Sheet open={sheet?.kind === "rename-act"} onClose={() => setSheet(null)} title="Rename act">

@@ -6,8 +6,8 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
-import { applyTemplateChange, beatIdsWithNotes, KEPT_ACT, planTemplateChange } from "../data/changeTemplate.ts";
-import type { Beat } from "../data/db.ts";
+import { applyTemplateChange, beatIdsWithNotes, guessTemplateId, KEPT_ACT, planTemplateChange } from "../data/changeTemplate.ts";
+import type { Beat, Idea } from "../data/db.ts";
 import { ROADMAP_TEMPLATES, type RoadmapTemplate } from "../data/templates.ts";
 
 // "1 beat" / "3 beats"
@@ -20,15 +20,11 @@ function verb(count: number, one: string, many: string) {
   return count === 1 ? one : many;
 }
 
-export default function ChangeTemplate({
-  ideaId,
-  beats,
-  onDone,
-}: {
-  ideaId: string;
-  beats: Beat[];
-  onDone: () => void;
-}) {
+export default function ChangeTemplate({ idea, beats, onDone }: { idea: Idea; beats: Beat[]; onDone: () => void }) {
+  const ideaId = idea.id;
+  // The template in use: saved on the idea, or guessed from the beat names for
+  // roadmaps made before ideas remembered it.
+  const currentId = idea.templateId || guessTemplateId(beats, ROADMAP_TEMPLATES);
   const [picked, setPicked] = useState<RoadmapTemplate | null>(null);
   const [busy, setBusy] = useState(false);
   // Which beats have notes filed to them (those count as worked on).
@@ -43,8 +39,18 @@ export default function ChangeTemplate({
         <p className="muted">Nothing you've written is lost. You'll see what changes before anything happens.</p>
         <div className="choice-list">
           {ROADMAP_TEMPLATES.map((template) => (
-            <button key={template.id} type="button" className="template-card" onClick={() => setPicked(template)}>
-              <strong>{template.name}</strong>
+            <button
+              key={template.id}
+              type="button"
+              // The template in use gets a purple outline and a "Current" label.
+              className={template.id === currentId ? "template-card current" : "template-card"}
+              aria-current={template.id === currentId ? "true" : undefined}
+              onClick={() => setPicked(template)}
+            >
+              <strong>
+                {template.name}
+                {template.id === currentId ? <span className="chip current-chip">Current</span> : null}
+              </strong>
               <span className="muted">{template.description}</span>
             </button>
           ))}
