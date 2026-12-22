@@ -988,6 +988,8 @@ select.input {
   margin: 0;
   padding: 0; /* rows bring their own padding */
   overflow: hidden; /* keeps row hover colour inside the rounded corners */
+  /* Rounder corners, matching the 18px of the old app's ideas board. */
+  border-radius: 18px;
 }
 
 /* A thin line between rows (not above the first one). */
