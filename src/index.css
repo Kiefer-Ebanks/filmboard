@@ -977,3 +977,35 @@ select.input {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* ---- Count bubbles (Inbox) ---- */
+
+.tab-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* On a tab, the bubble sits on the icon's top-right corner. */
+.tab-icon .badge {
+  position: absolute;
+  top: -6px;
+  left: 14px;
+}
+
+/* In the sidebar it sits at the right end of the row. */
+.sidebar-badge {
+  margin-left: auto;
+}

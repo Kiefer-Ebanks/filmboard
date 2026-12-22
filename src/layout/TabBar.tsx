@@ -8,21 +8,39 @@
 
 import { NavLink } from "react-router-dom";
 import Icon, { type IconName } from "../components/Icon.tsx";
+import { useInboxCount } from "../data/notes.ts";
 import QuickAddButton from "./QuickAddButton.tsx";
 import { IDEA_SECTIONS } from "./sections.ts";
 
 // One tab: an icon with a small label underneath.
 // NavLink adds the "active" class automatically when its URL is the current one.
-function Tab({ to, label, icon, end }: { to: string; label: string; icon: IconName; end?: boolean }) {
+// badge: an optional number shown in a purple bubble (e.g. notes in the Inbox).
+function Tab({
+  to,
+  label,
+  icon,
+  end,
+  badge,
+}: {
+  to: string;
+  label: string;
+  icon: IconName;
+  end?: boolean;
+  badge?: number;
+}) {
   return (
     <NavLink to={to} end={end} className="tab">
-      <Icon name={icon} />
+      <span className="tab-icon">
+        <Icon name={icon} />
+        {badge ? <span className="badge">{badge}</span> : null}
+      </span>
       <span>{label}</span>
     </NavLink>
   );
 }
 
 export default function TabBar({ ideaId }: { ideaId?: string }) {
+  const inboxCount = useInboxCount();
   if (ideaId) {
     // Every section except the overview (slice(1)), split two on each side of the +.
     const tabs = IDEA_SECTIONS.slice(1);
@@ -45,7 +63,7 @@ export default function TabBar({ ideaId }: { ideaId?: string }) {
     <nav className="tab-bar tab-bar-3" aria-label="Main">
       <Tab to="/" label="Ideas" icon="ideas" end />
       <QuickAddButton variant="tab" />
-      <Tab to="/inbox" label="Inbox" icon="inbox" />
+      <Tab to="/inbox" label="Inbox" icon="inbox" badge={inboxCount} />
     </nav>
   );
 }
