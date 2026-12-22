@@ -118,3 +118,54 @@ describe("syncing with the cloud", () => {
     expect(second).toEqual({ sent: 0, received: 0 });
   });
 });
+
+describe("cleaning up deleted records", () => {
+  it("removes a deleted record from the device once the delete has synced", async () => {
+    const remote = new FakeRemote();
+    const idea = await createIdea({ title: "Cut this" });
+    await syncOnce(remote);
+    await updateIdea(idea.id, { deleted: 1 });
+
+    expect(await db.ideas.get(idea.id)).toBeDefined(); // still here until it syncs
+    await syncOnce(remote);
+
+    expect(await db.ideas.get(idea.id)).toBeUndefined(); // gone from the device
+    expect(remote.rows.get(idea.id)?.deleted).toBe(1); // the cloud keeps the marker for other devices
+  });
+
+  it("keeps a deleted record while its delete is still waiting to be sent", async () => {
+    const offline: RemoteStore = {
+      push: () => Promise.reject(new Error("offline")),
+      pull: () => Promise.reject(new Error("offline")),
+    };
+    const idea = await createIdea({ title: "Cut offline" });
+    await updateIdea(idea.id, { deleted: 1 });
+
+    await expect(syncOnce(offline)).rejects.toThrow();
+
+    expect((await db.ideas.get(idea.id))?.deleted).toBe(1);
+  });
+
+  it("removes this device's copy when another device deleted it", async () => {
+    const remote = new FakeRemote();
+    const idea = await createIdea({ title: "Shared" });
+    await syncOnce(remote);
+
+    // The laptop deletes it, later than our copy.
+    await remote.push("ideas", [{ ...idea, deleted: 1, updatedAt: "2999-01-01T00:00:00.000Z" }]);
+    await syncOnce(remote);
+
+    expect(await db.ideas.get(idea.id)).toBeUndefined();
+  });
+
+  it("doesn't store deletion markers for records this device never had", async () => {
+    const remote = new FakeRemote();
+    await remote.push("ideas", [
+      { id: "old", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", deleted: 1 },
+    ]);
+
+    await syncOnce(remote);
+
+    expect(await db.ideas.count()).toBe(0);
+  });
+});
