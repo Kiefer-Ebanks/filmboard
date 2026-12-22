@@ -14,7 +14,7 @@
 // planTemplateChange() only works out what would happen (so the screen can
 // show "3 kept, 6 replaced" before you confirm); applyTemplateChange() does it.
 
-import { db, type Beat } from "./db.ts";
+import { db, type Beat, type Idea } from "./db.ts";
 import { deleteRecord, newId, now, saveRecord, updateRecord } from "./records.ts";
 import type { RoadmapTemplate } from "./templates.ts";
 
@@ -22,6 +22,7 @@ import type { RoadmapTemplate } from "./templates.ts";
 export const KEPT_ACT = "From your old roadmap";
 
 export type TemplatePlan = {
+  templateId: string; // the template being switched to
   // Each slot of the new template, filled either by an existing beat or a new one.
   slots: { act: string; title: string; prompt: string; reuse?: Beat }[];
   kept: Beat[]; // worked-on beats with no matching slot (go to KEPT_ACT)
@@ -59,6 +60,7 @@ export function planTemplateChange(beats: Beat[], beatIdsWithNotes: Set<string>,
 
   // Rules 2 and 3 for whatever is left.
   return {
+    templateId: template.id,
     slots,
     kept: pool.filter((beat) => isWorkedOn(beat, beatIdsWithNotes)),
     removed: pool.filter((beat) => !isWorkedOn(beat, beatIdsWithNotes)),
@@ -108,4 +110,22 @@ export async function applyTemplateChange(ideaId: string, plan: TemplatePlan): P
   for (const beat of plan.removed) {
     await deleteRecord("beats", beat.id);
   }
+
+  // Remember the new template on the idea.
+  await updateRecord<Idea>("ideas", ideaId, { templateId: plan.templateId });
+}
+
+// For roadmaps made before ideas remembered their template: guess it from the
+// beats. The template with the most beat names still on the roadmap wins, as
+// long as at least half of its beats are there. Returns "" if nothing fits.
+export function guessTemplateId(beats: Beat[], templates: RoadmapTemplate[]): string {
+  const names = new Set(beats.map((beat) => beat.title.trim().toLowerCase()));
+  let best = { id: "", score: 0 };
+  for (const template of templates) {
+    const titles = template.acts.flatMap((act) => act.beats.map((beat) => beat.title.toLowerCase()));
+    const found = titles.filter((title) => names.has(title)).length;
+    const score = found / titles.length; // share of this template's beats present
+    if (score >= 0.5 && score > best.score) best = { id: template.id, score };
+  }
+  return best.id;
 }

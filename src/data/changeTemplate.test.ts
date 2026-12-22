@@ -3,7 +3,7 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 import { addBeat, applyTemplate, updateBeat } from "./beats.ts";
-import { applyTemplateChange, beatIdsWithNotes, KEPT_ACT, planTemplateChange } from "./changeTemplate.ts";
+import { applyTemplateChange, beatIdsWithNotes, guessTemplateId, KEPT_ACT, planTemplateChange } from "./changeTemplate.ts";
 import { db } from "./db.ts";
 import { createIdea } from "./ideas.ts";
 import { createNote } from "./notes.ts";
@@ -70,5 +70,24 @@ describe("changing a roadmap's template", () => {
     expect(after.filter((b) => b.act === KEPT_ACT).map((b) => b.id)).toEqual([setup.id, crisis.id, mine.id]);
     // The note still points at its beat.
     expect((await db.notes.toArray())[0].beatId).toBe(crisis.id);
+  });
+});
+
+describe("remembering the current template", () => {
+  it("records the template when it's applied and when it's changed", async () => {
+    const idea = await createIdea({ title: "T" });
+    await applyTemplate(idea.id, template("three-act"));
+    expect((await db.ideas.get(idea.id))?.templateId).toBe("three-act");
+
+    await switchTo(idea.id, "story-circle");
+    expect((await db.ideas.get(idea.id))?.templateId).toBe("story-circle");
+  });
+
+  it("guesses the template of an older roadmap from its beat names", async () => {
+    const idea = await createIdea({ title: "T" });
+    await applyTemplate(idea.id, template("save-the-cat"));
+
+    expect(guessTemplateId(await liveBeats(idea.id), ROADMAP_TEMPLATES)).toBe("save-the-cat");
+    expect(guessTemplateId([], ROADMAP_TEMPLATES)).toBe("");
   });
 });

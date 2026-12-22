@@ -83,6 +83,7 @@ describe("syncing with the cloud", () => {
       centralQuestion: "",
       pinned: 0,
       archived: 0,
+      templateId: "",
     };
     await remote.push("ideas", [fromLaptop]);
 

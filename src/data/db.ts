@@ -44,6 +44,7 @@ export type Idea = SyncedRecord & {
   centralQuestion: string; // the question the ending answers
   pinned: 0 | 1; // 1 = shown first on the home screen
   archived: 0 | 1; // 1 = hidden unless "Show archived" is on
+  templateId: string; // the roadmap template in use, e.g. "save-the-cat" ("" = blank or unknown)
 };
 
 // How far along a beat is.
@@ -124,6 +125,19 @@ class FilmBoardDB extends Dexie {
             idea.centralQuestion ??= "";
             idea.pinned ??= 0;
             idea.archived ??= 0;
+          }),
+      );
+
+    // Schema version 3: ideas remember their roadmap template. No new indexes,
+    // just fill in the new field on ideas saved before.
+    this.version(3)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table("ideas")
+          .toCollection()
+          .modify((idea) => {
+            idea.templateId ??= "";
           }),
       );
   }

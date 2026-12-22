@@ -42,6 +42,7 @@ export async function createIdea(input: { title: string; logline?: string; forma
     centralQuestion: "",
     pinned: 0,
     archived: 0,
+    templateId: "",
   });
 }
 

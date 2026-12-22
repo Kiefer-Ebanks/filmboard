@@ -7,7 +7,7 @@
 // between 2 and 3), so only the moved beat changes and only it needs to sync.
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, type Beat, type BeatStatus } from "./db.ts";
+import { db, type Beat, type BeatStatus, type Idea } from "./db.ts";
 import { deleteRecord, newId, now, saveRecord, updateRecord } from "./records.ts";
 import type { RoadmapTemplate } from "./templates.ts";
 
@@ -80,6 +80,8 @@ export async function applyTemplate(ideaId: string, template: RoadmapTemplate): 
       });
     }
   }
+  // Remember the template, so "Change template" can show which one is in use.
+  await updateRecord<Idea>("ideas", ideaId, { templateId: template.id });
 }
 
 export function updateBeat(id: string, changes: Partial<Omit<Beat, "id" | "createdAt" | "ideaId">>) {
