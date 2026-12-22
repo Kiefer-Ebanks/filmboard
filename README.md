@@ -49,7 +49,7 @@ How saving works: a screen calls a function in `src/data/` (like `createIdea`), 
 Supabase is free and needs no server of your own.
 
 1. Sign up at [supabase.com](https://supabase.com) and create a **new project** (any name, e.g. `filmboard`; pick the region nearest you; save the database password somewhere safe).
-2. **Create the tables.** In the project, open **SQL Editor**, click **New query**, paste the whole of `supabase/migrations/20261220000000_ideas.sql`, and press **Run**. (Later phases add more files in that folder; run each new one the same way, in filename order.)
+2. **Create the tables.** In the project, open **SQL Editor**, click **New query**, paste the whole of the first file in `supabase/migrations/`, and press **Run**. Then do the same for each following file, in filename order.
 3. **Turn off public sign-ups**, so only you can have an account: **Authentication > Sign In / Providers > Email**, keep Email enabled, and switch **off** "Allow new users to sign up".
 4. **Create your account:** **Authentication > Users > Add user > Create new user**, enter your email and a password, and tick **Auto Confirm User**.
 5. **Allow the app's addresses** for password-reset emails: **Authentication > URL Configuration**. Set **Site URL** to your Vercel address (step below) and add `http://localhost:5173/**` under **Redirect URLs**.
@@ -63,6 +63,15 @@ Supabase is free and needs no server of your own.
 
 Only the **publishable** key goes in the app. It is meant to be public: the security rules in the SQL file (Row Level Security) mean it can only ever read or change the rows of whoever is logged in.
 Never put the **secret** key (`sb_secret_...`) or the old `service_role` key in this app or in git. `.env.local` is already ignored by git.
+
+## Updating the database for a new phase
+
+Some phases add a new file to `supabase/migrations/`. Run it in the Supabase SQL Editor (paste it and press Run) **before** merging that phase into `main`, because merging puts the new app live straight away and the new app expects the new tables. Migrations only add things, so running one early never breaks the live app.
+
+| File | Phase | Adds |
+| ---- | ----- | ---- |
+| `20261220000000_ideas.sql` | 0 | ideas table, sync helpers, security rules |
+| `20261222000000_phase1_premise_beats_notes.sql` | 1 | premise fields, pin and archive on ideas; beats; notes |
 
 ## One-time setup: Vercel (hosting)
 
