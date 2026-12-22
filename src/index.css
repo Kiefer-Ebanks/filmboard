@@ -706,3 +706,35 @@ select {
 .button-danger {
   color: var(--danger);
 }
+
+/* ---- Ideas home: card options ---- */
+
+/* A page title with a button on its right. */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* The ⋯ button sits in the card's top-right corner. */
+.idea-card-wrap {
+  position: relative;
+}
+
+.idea-card-menu {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  border-color: transparent;
+  font-size: 20px;
+}
+
+/* Leave room for the ⋯ button, and stop the phone selecting text on long-press. */
+.idea-card {
+  padding-right: calc(var(--tap) + var(--space-3));
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none; /* no iPhone link preview on long-press */
+}
