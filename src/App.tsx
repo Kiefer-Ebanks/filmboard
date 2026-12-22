@@ -6,7 +6,7 @@
 //   /login                  sign in (the only page you can see logged out)
 //   /                       your ideas
 //   /new                    start a new idea
-//   /inbox                  loose notes waiting to be filed (phase 1)
+//   /inbox                  loose notes waiting to be filed
 //   /settings               account, sync and install help
 //   /ideas/:ideaId          one idea's overview
 //   /ideas/:ideaId/roadmap  ...and its other sections (see layout/sections.ts)
@@ -21,6 +21,7 @@ import { IDEA_SECTIONS } from "./layout/sections.ts";
 import ComingSoonPage from "./pages/ComingSoonPage.tsx";
 import IdeaOverviewPage from "./pages/IdeaOverviewPage.tsx";
 import IdeasPage from "./pages/IdeasPage.tsx";
+import InboxPage from "./pages/InboxPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
 import NewIdeaPage from "./pages/NewIdeaPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
@@ -45,7 +46,7 @@ export default function App() {
           >
             <Route index element={<IdeasPage />} />
             <Route path="new" element={<NewIdeaPage />} />
-            <Route path="inbox" element={<ComingSoonPage title="Inbox" phase={1} />} />
+            <Route path="inbox" element={<InboxPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="ideas/:ideaId">
               {/* One route per idea section; the overview is the "index" (empty path) */}

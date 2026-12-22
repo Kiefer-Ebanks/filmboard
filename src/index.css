@@ -964,3 +964,16 @@ select.input {
   align-self: flex-start;
   border-style: dashed;
 }
+
+/* ---- Inbox ---- */
+
+.small {
+  font-size: 12px;
+}
+
+/* A row of buttons that wraps onto a second line on narrow phones. */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
