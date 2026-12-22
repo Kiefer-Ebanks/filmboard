@@ -14,7 +14,8 @@ import Sheet from "../components/Sheet.tsx";
 import { useIdea } from "../data/ideas.ts";
 import { createNote } from "../data/notes.ts";
 
-function QuickAddForm({ ideaId, onDone }: { ideaId: string | undefined; onDone: () => void }) {
+// Exported so the "New note" home-screen shortcut page can reuse it.
+export function QuickAddForm({ ideaId, onDone }: { ideaId: string | undefined; onDone: () => void }) {
   const [text, setText] = useState("");
   const idea = useIdea(ideaId);
 

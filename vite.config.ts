@@ -36,8 +36,18 @@ export default defineConfig({
           { src: "pwa-512x512.png", sizes: "512x512", type: "image/png" },
           { src: "maskable-icon-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
-        // Long-press (phone) or right-click (desktop) the installed icon to see these.
-        shortcuts: [{ name: "New idea", short_name: "New", url: "/new", icons: [{ src: "pwa-192x192.png", sizes: "192x192" }] }],
+        // Long-press (Android) or right-click (desktop) the installed icon to see these.
+        shortcuts: [
+          { name: "New note", short_name: "Note", url: "/note", icons: [{ src: "pwa-192x192.png", sizes: "192x192" }] },
+          { name: "New idea", short_name: "Idea", url: "/new", icons: [{ src: "pwa-192x192.png", sizes: "192x192" }] },
+        ],
+        // Puts FilmBoard in other apps' Share menu (Android and desktop Chrome/Edge).
+        // A share opens /share?title=...&text=...&url=... (see pages/SharePage.tsx).
+        share_target: {
+          action: "/share",
+          method: "GET",
+          params: { title: "title", text: "text", url: "url" },
+        },
       },
 
       // Service worker settings (Workbox is the library that writes it).

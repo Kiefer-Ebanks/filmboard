@@ -6,6 +6,8 @@
 //   /login                  sign in (the only page you can see logged out)
 //   /                       your ideas
 //   /new                    start a new idea
+//   /note                   jot a note (the app icon's "New note" shortcut)
+//   /share                  receives things shared from other apps
 //   /inbox                  loose notes waiting to be filed
 //   /settings               account, sync and install help
 //   /ideas/:ideaId          one idea's overview
@@ -24,9 +26,11 @@ import IdeasPage from "./pages/IdeasPage.tsx";
 import InboxPage from "./pages/InboxPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
 import NewIdeaPage from "./pages/NewIdeaPage.tsx";
+import NewNotePage from "./pages/NewNotePage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
 import RoadmapPage from "./pages/RoadmapPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
+import SharePage from "./pages/SharePage.tsx";
 
 export default function App() {
   return (
@@ -46,6 +50,8 @@ export default function App() {
           >
             <Route index element={<IdeasPage />} />
             <Route path="new" element={<NewIdeaPage />} />
+            <Route path="note" element={<NewNotePage />} />
+            <Route path="share" element={<SharePage />} />
             <Route path="inbox" element={<InboxPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="ideas/:ideaId">
