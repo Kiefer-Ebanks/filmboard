@@ -10,18 +10,29 @@ import { syncOnce, type RemoteStore } from "./sync.ts";
 // A fake cloud: a map of records per table. Like the real one, it stamps a
 // syncedAt time on every record it receives, and pull() filters by it.
 class FakeRemote implements RemoteStore {
-  rows = new Map<string, SyncedRecord & { syncedAt: string }>();
+  // One map of rows per table, like separate tables in the real database.
+  tables = new Map<SyncedTableName, Map<string, SyncedRecord & { syncedAt: string }>>();
   private clock = 0;
 
-  async push(_table: SyncedTableName, records: SyncedRecord[]) {
+  // The "ideas" table, which most tests look at.
+  get rows() {
+    return this.table("ideas");
+  }
+
+  table(name: SyncedTableName) {
+    if (!this.tables.has(name)) this.tables.set(name, new Map());
+    return this.tables.get(name)!;
+  }
+
+  async push(table: SyncedTableName, records: SyncedRecord[]) {
     for (const record of records) {
       this.clock += 1;
-      this.rows.set(record.id, { ...record, syncedAt: String(this.clock).padStart(6, "0") });
+      this.table(table).set(record.id, { ...record, syncedAt: String(this.clock).padStart(6, "0") });
     }
   }
 
-  async pull(_table: SyncedTableName, since: string | null) {
-    const changed = [...this.rows.values()].filter((row) => since === null || row.syncedAt > since);
+  async pull(table: SyncedTableName, since: string | null) {
+    const changed = [...this.table(table).values()].filter((row) => since === null || row.syncedAt > since);
     const latest = changed.reduce<string | null>((max, row) => (max === null || row.syncedAt > max ? row.syncedAt : max), since);
     // Strip syncedAt, which only exists in the cloud.
     return { records: changed.map(({ syncedAt: _syncedAt, ...record }) => record), latest };
@@ -67,6 +78,11 @@ describe("syncing with the cloud", () => {
       logline: "",
       format: "feature_film",
       stage: "capture",
+      theme: "",
+      genre: "",
+      centralQuestion: "",
+      pinned: 0,
+      archived: 0,
     };
     await remote.push("ideas", [fromLaptop]);
 
