@@ -521,38 +521,6 @@ select {
   padding: 0 var(--space-1);
 }
 
-/* ---- Ideas list ---- */
-
-.idea-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-  /* One column on phones; as many 280px+ columns as fit on desktop. */
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-}
-
-.idea-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  height: 100%;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.idea-card:hover {
-  color: var(--text);
-  border-color: var(--accent);
-}
-
-.idea-card-title {
-  font-size: 20px;
-  line-height: 1.2;
-}
-
 /* ---- Login page ---- */
 
 .login {
@@ -717,27 +685,6 @@ select {
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
-}
-
-/* The ⋯ button sits in the card's top-right corner. */
-.idea-card-wrap {
-  position: relative;
-}
-
-.idea-card-menu {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  border-color: transparent;
-  font-size: 20px;
-}
-
-/* Leave room for the ⋯ button, and stop the phone selecting text on long-press. */
-.idea-card {
-  padding-right: calc(var(--tap) + var(--space-3));
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none; /* no iPhone link preview on long-press */
 }
 
 /* ---- Idea overview ---- */
@@ -1031,4 +978,93 @@ select.input {
   background: var(--accent);
   color: #ffffff;
   vertical-align: middle;
+}
+
+/* ---- Ideas board (pages/IdeasPage.tsx) ---- */
+/* One white card holding every idea as a row, like the original FilmBoard. */
+
+.idea-board {
+  list-style: none;
+  margin: 0;
+  padding: 0; /* rows bring their own padding */
+  overflow: hidden; /* keeps row hover colour inside the rounded corners */
+}
+
+/* A thin line between rows (not above the first one). */
+.idea-row-wrap + .idea-row-wrap {
+  border-top: 1px solid var(--border);
+}
+
+.idea-row-wrap {
+  position: relative;
+}
+
+.idea-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  /* room on the right for the ⋯ button and the arrow */
+  padding-right: calc(var(--tap) + var(--space-5));
+  color: var(--text);
+  text-decoration: none;
+  -webkit-user-select: none; /* no text selection on long-press */
+  user-select: none;
+  -webkit-touch-callout: none; /* no iPhone link preview on long-press */
+}
+
+.idea-row:hover {
+  color: var(--text);
+  background: var(--surface-muted);
+}
+
+.idea-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.idea-row-title {
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+/* The logline under the title, at most two lines. */
+.idea-row-logline {
+  color: var(--text-muted);
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* "Short film · Roadmap" in small purple text. */
+.idea-row-meta {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.idea-row-arrow {
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-size: 20px;
+}
+
+/* The ⋯ button sits just left of the arrow. */
+.idea-row-menu {
+  position: absolute;
+  right: calc(var(--space-4) + 20px);
+  top: 50%;
+  transform: translateY(-50%);
+  border-color: transparent;
+  background: transparent;
+  font-size: 20px;
 }
