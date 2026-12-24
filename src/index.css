@@ -1388,3 +1388,177 @@ select.input {
   align-items: center;
   justify-content: center;
 }
+
+/* ---- Cast ---- */
+
+/* People | Arcs | Relationships switch */
+.cast-nav .segment {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.cast-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.cast-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 100%;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.cast-card:hover {
+  border-color: var(--accent);
+}
+
+.cast-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cast-role {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* A portrait: a circle with the character's colour around it. */
+.portrait {
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 3px solid;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.portrait-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.portrait-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.character-head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.character-head-fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.back-link {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+/* Colour choices (character colours, pen colours). */
+.swatch-row,
+.sketch-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.swatch.selected {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.character-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.character-events li + li {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+
+.emotion-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.emotion-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+/* An unset feeling shows a faded slider until you move it. */
+.emotion-unset {
+  opacity: 0.4;
+}
+
+.small-button {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+/* The portrait sketch pad: a square that fits the sheet. */
+.sketch-pad {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1;
+  align-self: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  touch-action: none; /* the finger draws instead of scrolling the page */
+  cursor: crosshair;
+}
+
+.sketch-eraser.selected {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.sketch-undo {
+  flex: 1;
+  font-size: 17px;
+}
+
+.portrait-photo {
+  cursor: pointer;
+}
