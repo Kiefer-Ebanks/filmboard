@@ -41,9 +41,16 @@ export async function updateRecord<T extends SyncedRecord>(
   id: string,
   changes: Partial<Omit<T, "id" | "createdAt">>,
 ): Promise<T | undefined> {
-  const existing = (await syncedTable(table).get(id)) as T | undefined;
-  if (!existing) return undefined;
-  return saveRecord(table, { ...existing, ...changes });
+  // Read and write in ONE transaction. Otherwise two quick changes to the
+  // same record (tapping two chips in a row) could both read the old record,
+  // and the second save would undo the first. Inside a transaction the
+  // database runs them one after the other. (saveRecord's own transaction
+  // joins this one.)
+  return db.transaction("rw", [syncedTable(table), db.outbox], async () => {
+    const existing = (await syncedTable(table).get(id)) as T | undefined;
+    if (!existing) return undefined;
+    return saveRecord(table, { ...existing, ...changes });
+  });
 }
 
 // "Delete" a record by marking it deleted (a soft delete), so the deletion
