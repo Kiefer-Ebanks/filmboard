@@ -139,3 +139,9 @@ export function chosenScript(scene: Pick<Scene, "id" | "scriptId">, scripts: Scr
   const mine = scripts.filter((script) => script.sceneId === scene.id);
   return mine.find((script) => script.id === scene.scriptId) ?? mine[0];
 }
+
+// Whether a draft has anything written in it yet.
+export function hasWriting(script: Script | undefined, prose: boolean): boolean {
+  if (!script) return false;
+  return prose ? script.prose.trim() !== "" : script.lines.some((line) => line.text.trim() !== "");
+}

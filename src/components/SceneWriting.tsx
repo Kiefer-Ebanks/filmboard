@@ -3,10 +3,11 @@
 // on. Films get the screenplay editor (ScriptEditor.tsx); short stories get a
 // plain page for prose, with a word count.
 //
-// A scene can have several drafts side by side ("Draft 1", "Shorter
-// version"...). The one marked "Counts" is the one the whole script and the
-// exports use; the others are kept for comparing. On desktop, the scene's
-// summary, cast and reference pictures sit beside the page.
+// A scene can have several drafts ("Draft 1", "Shorter version"...). The
+// one with the ✓ is the one the whole script and the exports use; the
+// others are kept for comparing. "Compare with" puts another draft beside
+// the one you're writing. Otherwise, on desktop, the scene's summary, cast
+// and reference pictures sit beside the page.
 
 import { useState } from "react";
 import type { Character, Idea, Scene, ScenePicture } from "../data/db.ts";
@@ -20,6 +21,7 @@ import {
   useSceneScripts,
   wordCount,
 } from "../data/scripts.ts";
+import DraftView from "./DraftView.tsx";
 import Portrait from "./Portrait.tsx";
 import ScriptEditor from "./ScriptEditor.tsx";
 import TextField from "./TextField.tsx";
@@ -39,12 +41,14 @@ export default function SceneWriting({
 }) {
   const scripts = useSceneScripts(scene.id);
   const [openId, setOpenId] = useState<string | null>(null); // the draft on screen
+  const [compareId, setCompareId] = useState<string>(""); // a draft shown beside it ("" = none)
   if (!scripts) return null;
 
   const prose = idea.format === "short_story";
   const counts = chosenScript(scene, scripts);
   const open = scripts.find((script) => script.id === openId) ?? counts;
   const inScene = cast.filter((c) => scene.characterIds.includes(c.id));
+  const compare = scripts.find((script) => script.id === compareId && script.id !== open?.id);
 
   async function start() {
     const script = await createScript(scene, { heading: prose ? undefined : heading });
@@ -64,7 +68,7 @@ export default function SceneWriting({
   }
 
   return (
-    <div className="writing">
+    <div className={compare ? "writing comparing" : "writing"}>
       <div className="writing-main stack">
         {/* The drafts, and what you can do with the one that's open */}
         <div className="draft-bar">
@@ -94,6 +98,23 @@ export default function SceneWriting({
             >
               Copy
             </button>
+            {scripts.length > 1 ? (
+              <select
+                className="input compare-pick"
+                aria-label="Compare with another draft"
+                value={compare?.id ?? ""}
+                onChange={(e) => setCompareId(e.target.value)}
+              >
+                <option value="">Compare with…</option>
+                {scripts
+                  .filter((script) => script.id !== open.id)
+                  .map((script) => (
+                    <option key={script.id} value={script.id}>
+                      {script.title || "Untitled"}
+                    </option>
+                  ))}
+              </select>
+            ) : null}
             {scripts.length > 1 && open.id !== counts?.id ? (
               <button type="button" className="button" onClick={() => updateScene(scene.id, { scriptId: open.id })}>
                 Make this the one that counts
@@ -151,28 +172,51 @@ export default function SceneWriting({
         </details>
       </div>
 
-      {/* Beside the page on desktop (below it on a phone): the scene at a glance */}
-      <aside className="writing-side card stack">
-        {heading ? <p className="scene-heading big">{heading}</p> : null}
-        {scene.summary ? <p className="small">{scene.summary}</p> : <p className="muted small">No summary yet.</p>}
-        {inScene.length > 0 ? (
-          <div className="cast-chips">
-            {inScene.map((character) => (
-              <span key={character.id} className="cast-chip">
-                <Portrait character={character} size={20} />
-                {character.name}
-              </span>
-            ))}
+      {compare ? (
+        // Another draft, read-only, to compare with the one being written
+        <aside className="writing-compare stack">
+          <div className="draft-bar">
+            <strong>
+              {compare.title || "Untitled"}
+              {compare.id === counts?.id ? <span className="draft-counts">✓</span> : null}
+            </strong>
+            <div className="button-row">
+              <button type="button" className="button" onClick={() => setOpenId(compare.id)}>
+                Edit this one
+              </button>
+              <button type="button" className="button" onClick={() => setCompareId("")}>
+                Close
+              </button>
+            </div>
           </div>
-        ) : null}
-        {pictures.length > 0 ? (
-          <div className="writing-pictures">
-            {pictures.map((picture) => (
-              <img key={picture.id} src={picture.image} alt={picture.caption || "Reference"} />
-            ))}
+          <div className={prose ? "prose-whole" : "script-page whole-page"}>
+            <DraftView script={compare} prose={prose} />
           </div>
-        ) : null}
-      </aside>
+        </aside>
+      ) : (
+        /* Beside the page on desktop (below it on a phone): the scene at a glance */
+        <aside className="writing-side card stack">
+          {heading ? <p className="scene-heading big">{heading}</p> : null}
+          {scene.summary ? <p className="small">{scene.summary}</p> : <p className="muted small">No summary yet.</p>}
+          {inScene.length > 0 ? (
+            <div className="cast-chips">
+              {inScene.map((character) => (
+                <span key={character.id} className="cast-chip">
+                  <Portrait character={character} size={20} />
+                  {character.name}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {pictures.length > 0 ? (
+            <div className="writing-pictures">
+              {pictures.map((picture) => (
+                <img key={picture.id} src={picture.image} alt={picture.caption || "Reference"} />
+              ))}
+            </div>
+          ) : null}
+        </aside>
+      )}
     </div>
   );
 }

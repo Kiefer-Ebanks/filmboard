@@ -2553,3 +2553,26 @@ select.input {
   text-align: center;
   margin-top: var(--space-4);
 }
+
+/* Two drafts side by side (desktop); stacked on a phone. */
+.writing.comparing {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.writing-compare {
+  position: sticky;
+  top: var(--space-4);
+}
+
+@media (max-width: 899px) {
+  .writing.comparing {
+    grid-template-columns: 1fr;
+  }
+  .writing-compare {
+    position: static;
+  }
+}
+
+.compare-pick {
+  width: auto;
+}

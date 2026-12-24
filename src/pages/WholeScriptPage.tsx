@@ -9,11 +9,12 @@
 
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import DraftView from "../components/DraftView.tsx";
 import PremiseStrip from "../components/PremiseStrip.tsx";
 import SceneNav from "../components/SceneNav.tsx";
 import { useIdea } from "../data/ideas.ts";
 import { useScenes } from "../data/scenes.ts";
-import { useIdeaScripts, wordCount } from "../data/scripts.ts";
+import { hasWriting, useIdeaScripts, wordCount } from "../data/scripts.ts";
 import { assemble, fileName, manuscriptPdf, screenplayPdf, shareOrDownload, toFountain } from "../lib/scriptExport.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
 
@@ -29,9 +30,7 @@ export default function WholeScriptPage() {
 
   const story = idea.format === "short_story";
   const pieces = assemble(scenes, scripts);
-  const written = pieces.filter((piece) =>
-    story ? piece.script?.prose.trim() : piece.script?.lines.some((line) => line.text.trim()),
-  ).length;
+  const written = pieces.filter((piece) => hasWriting(piece.script, story)).length;
   const words = pieces.reduce((sum, piece) => sum + wordCount(piece.script?.prose ?? ""), 0);
   const writeLink = (sceneId: string) => `/ideas/${idea.id}/scenes/s/${sceneId}?tab=write`;
 
@@ -117,27 +116,8 @@ export default function WholeScriptPage() {
                   {n + 1}. {scene.title || "Untitled scene"}
                   {script ? ` · ${script.title}` : ""}
                 </Link>
-                {story ? (
-                  script?.prose.trim() ? (
-                    script.prose
-                      .split(/\n+/)
-                      .filter((paragraph) => paragraph.trim())
-                      .map((paragraph, i) => <p key={i}>{paragraph}</p>)
-                  ) : (
-                    <p className="muted small">
-                      Not written yet. <Link to={writeLink(scene.id)}>Write it</Link>
-                    </p>
-                  )
-                ) : script?.lines.some((line) => line.text.trim()) ? (
-                  script.lines
-                    .filter((line) => line.text.trim())
-                    .map((line) => (
-                      <div key={line.id} className={`sl sl-${line.type}`}>
-                        <div className="sl-text">
-                          {line.type === "parenthetical" && !line.text.startsWith("(") ? `(${line.text})` : line.text}
-                        </div>
-                      </div>
-                    ))
+                {hasWriting(script, story) ? (
+                  <DraftView script={script!} prose={story} />
                 ) : (
                   <p className="muted small">
                     Not written yet. <Link to={writeLink(scene.id)}>Write it</Link>
