@@ -57,8 +57,19 @@ export function updateEvent(id: string, changes: Partial<Omit<StoryEvent, "id" |
   return updateRecord<StoryEvent>("events", id, changes);
 }
 
-export function deleteEvent(id: string) {
-  return deleteRecord("events", id);
+// Remove an event, and the links that point at it: who was in it, and any
+// relationship changes pinned to it.
+export async function deleteEvent(id: string): Promise<void> {
+  const links = await db.event_participants.where("eventId").equals(id).toArray();
+  for (const link of links) if (link.deleted === 0) await deleteRecord("event_participants", link.id);
+  const event = await db.events.get(id);
+  if (event) {
+    const changes = await db.relationship_changes.where("ideaId").equals(event.ideaId).toArray();
+    for (const change of changes) {
+      if (change.deleted === 0 && change.eventId === id) await deleteRecord("relationship_changes", change.id);
+    }
+  }
+  await deleteRecord("events", id);
 }
 
 // Move an event to sit at index `toIndex` of the timeline (after a drag),

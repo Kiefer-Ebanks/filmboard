@@ -3,7 +3,7 @@
 // Screens should use these functions rather than talking to the database directly.
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, type Idea, type IdeaFormat, type IdeaStage } from "./db.ts";
+import { db, type Idea, type IdeaFormat, type IdeaStage, type SyncedRecord, type SyncedTableName } from "./db.ts";
 import { deleteRecord, newId, now, saveRecord, updateRecord } from "./records.ts";
 
 // Labels shown to the writer for each format.
@@ -68,20 +68,65 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
     pinned: 0,
     archived: 0,
   });
-  const beats = await db.beats.where("ideaId").equals(id).filter((beat) => beat.deleted === 0).toArray();
+  const beats = await db.beats
+    .where("ideaId")
+    .equals(id)
+    .filter((beat) => beat.deleted === 0)
+    .toArray();
   for (const beat of beats) {
     await saveRecord("beats", { ...beat, id: newId(), ideaId: copy.id, createdAt: time });
   }
-  // The timeline's events come along too.
-  const events = await db.events.where("ideaId").equals(id).filter((event) => event.deleted === 0).toArray();
-  for (const event of events) {
-    await saveRecord("events", { ...event, id: newId(), ideaId: copy.id, createdAt: time });
-  }
+  // The timeline's events and the cast come along too. Each copy gets a new
+  // id; newIds remembers old id -> new id, so links between them (who's in
+  // which event, relationship lines) can point at the copies.
+  const newIds = new Map<string, string>();
+  const copyAll = async <T extends SyncedRecord & { ideaId: string }>(
+    table: SyncedTableName,
+    records: T[],
+    links: (record: T) => Partial<T> = () => ({}),
+  ) => {
+    for (const record of records) if (!newIds.has(record.id)) newIds.set(record.id, newId());
+    for (const record of records) {
+      await saveRecord(table, {
+        ...record,
+        ...links(record),
+        id: newIds.get(record.id)!,
+        ideaId: copy.id,
+        createdAt: time,
+      });
+    }
+  };
+  const live = <T extends SyncedRecord>(records: T[]) => records.filter((record) => record.deleted === 0);
+  const relink = (oldId: string) => newIds.get(oldId) ?? oldId;
+
+  await copyAll("events", live(await db.events.where("ideaId").equals(id).toArray()));
+  await copyAll("characters", live(await db.characters.where("ideaId").equals(id).toArray()));
+  await copyAll(
+    "event_participants",
+    live(await db.event_participants.where("ideaId").equals(id).toArray()),
+    (link) => ({
+      eventId: relink(link.eventId),
+      characterId: relink(link.characterId),
+    }),
+  );
+  await copyAll("relationships", live(await db.relationships.where("ideaId").equals(id).toArray()), (line) => ({
+    fromId: relink(line.fromId),
+    toId: relink(line.toId),
+  }));
+  await copyAll(
+    "relationship_changes",
+    live(await db.relationship_changes.where("ideaId").equals(id).toArray()),
+    (change) => ({ relationshipId: relink(change.relationshipId), eventId: relink(change.eventId) }),
+  );
   // And the mood board with its pictures. The board's id is always its idea's id.
   const board = await db.moodboards.get(id);
   if (board && board.deleted === 0) {
     await saveRecord("moodboards", { ...board, id: copy.id, ideaId: copy.id, createdAt: time });
-    const files = await db.moodboard_files.where("ideaId").equals(id).filter((file) => file.deleted === 0).toArray();
+    const files = await db.moodboard_files
+      .where("ideaId")
+      .equals(id)
+      .filter((file) => file.deleted === 0)
+      .toArray();
     for (const file of files) {
       await saveRecord("moodboard_files", { ...file, id: newId(), ideaId: copy.id, createdAt: time });
     }
@@ -103,9 +148,7 @@ function byPinnedThenRecent(a: Idea, b: Idea) {
 export function useIdeas(showArchived = false): Idea[] | undefined {
   return useLiveQuery(async () => {
     const all = await db.ideas.toArray();
-    return all
-      .filter((idea) => idea.deleted === 0 && (idea.archived === 1) === showArchived)
-      .sort(byPinnedThenRecent);
+    return all.filter((idea) => idea.deleted === 0 && (idea.archived === 1) === showArchived).sort(byPinnedThenRecent);
   }, [showArchived]);
 }
 
