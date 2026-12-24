@@ -31,7 +31,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState, type FormEvent } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import ChangeTemplate from "../components/ChangeTemplate.tsx";
 import PremiseStrip from "../components/PremiseStrip.tsx";
 import Sheet from "../components/Sheet.tsx";
@@ -49,13 +49,24 @@ import {
 } from "../data/beats.ts";
 import type { Beat, BeatStatus } from "../data/db.ts";
 import { useIdea } from "../data/ideas.ts";
+import { createScene, scenesPerBeat, useScenes } from "../data/scenes.ts";
 import { ROADMAP_TEMPLATES } from "../data/templates.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
 
 // ---------------------------------------------------------------------------
 // One beat card. useSortable wires it into the drag and drop list.
 // ---------------------------------------------------------------------------
-function BeatCard({ beat, number, onOpen }: { beat: Beat; number: number; onOpen: () => void }) {
+function BeatCard({
+  beat,
+  number,
+  sceneCount,
+  onOpen,
+}: {
+  beat: Beat;
+  number: number;
+  sceneCount: number; // scenes filed under this beat; 0 is flagged so gaps stand out
+  onOpen: () => void;
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: beat.id });
   const style = {
     transform: CSS.Transform.toString(transform), // moves the card while dragging
@@ -76,6 +87,9 @@ function BeatCard({ beat, number, onOpen }: { beat: Beat; number: number; onOpen
         {/* Your summary if you've written one, otherwise the template's hint in grey */}
         {beat.summary ? <span className="beat-summary">{beat.summary}</span> : null}
         {!beat.summary && beat.prompt ? <span className="beat-summary muted">{beat.prompt}</span> : null}
+        <span className={`beat-scenes small ${sceneCount === 0 ? "none" : ""}`}>
+          {sceneCount === 0 ? "No scenes yet" : `${sceneCount} ${sceneCount === 1 ? "scene" : "scenes"}`}
+        </span>
       </button>
       <button
         type="button"
@@ -93,6 +107,9 @@ function BeatCard({ beat, number, onOpen }: { beat: Beat; number: number; onOpen
 // The sheet for editing one beat.
 // ---------------------------------------------------------------------------
 function BeatEditor({ beat, acts, onClose }: { beat: Beat; acts: string[]; onClose: () => void }) {
+  const scenes = useScenes(beat.ideaId);
+  const navigate = useNavigate();
+  const filed = (scenes ?? []).filter((scene) => scene.beatId === beat.id);
   return (
     <div className="stack">
       <TextField label="Title" value={beat.title} onSave={(title) => updateBeat(beat.id, { title })} />
@@ -104,6 +121,29 @@ function BeatEditor({ beat, acts, onClose }: { beat: Beat; acts: string[]; onClo
         onSave={(summary) => updateBeat(beat.id, { summary })}
         placeholder={beat.prompt || "What happens, and why it matters."}
       />
+      {/* The scenes filed under this beat, and a quick way to add one */}
+      <span className="rel-label">Scenes</span>
+      {filed.length > 0 ? (
+        <ul className="rel-shared">
+          {filed.map((scene) => (
+            <li key={scene.id}>
+              <Link to={`/ideas/${beat.ideaId}/scenes/s/${scene.id}`}>{scene.title || "Untitled scene"}</Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted small">No scenes are filed under this beat yet.</p>
+      )}
+      <button
+        type="button"
+        className="button"
+        onClick={async () => {
+          const scene = await createScene(beat.ideaId, { title: beat.title, beatId: beat.id });
+          navigate(`/ideas/${beat.ideaId}/scenes/s/${scene.id}`);
+        }}
+      >
+        Add a scene for this beat
+      </button>
       <label className="field">
         <span>Act</span>
         <select className="input" value={beat.act} onChange={(e) => updateBeat(beat.id, { act: e.target.value })}>
@@ -190,6 +230,7 @@ export default function RoadmapPage() {
   const { ideaId } = useParams();
   const idea = useIdea(ideaId);
   const beats = useBeats(ideaId);
+  const scenes = useScenes(ideaId);
   const [sheet, setSheet] = useState<SheetState>(null);
 
   // Sensors decide what counts as starting a drag:
@@ -264,6 +305,8 @@ export default function RoadmapPage() {
   // ---- The roadmap ----
   // Each beat's number across the whole roadmap (1, 2, 3...), not restarting per act.
   const numberOf = new Map(beats.map((beat, index) => [beat.id, index + 1]));
+  // How many scenes each beat has (phase 4); beats with none are flagged.
+  const sceneCounts = scenesPerBeat(beats, scenes ?? []);
   return (
     <section className="page">
       <PremiseStrip idea={idea} />
@@ -292,6 +335,7 @@ export default function RoadmapPage() {
                     key={beat.id}
                     beat={beat}
                     number={numberOf.get(beat.id)!}
+                    sceneCount={sceneCounts.get(beat.id) ?? 0}
                     onOpen={() => setSheet({ kind: "edit", beatId: beat.id })}
                   />
                 ))}

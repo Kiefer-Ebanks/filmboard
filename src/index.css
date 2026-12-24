@@ -2269,3 +2269,12 @@ select.input {
     gap: 0;
   }
 }
+
+/* How many scenes a roadmap beat has; "No scenes yet" in orange so gaps stand out. */
+.beat-scenes {
+  color: var(--text-muted);
+}
+
+.beat-scenes.none {
+  color: #9a5a00;
+}
