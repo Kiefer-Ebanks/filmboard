@@ -108,6 +108,26 @@ export async function toggleSceneLink(
   });
 }
 
+// Tag a timeline event with a thread, or untag it (same idea as toggleSceneLink).
+export async function toggleEventThread(eventId: string, threadId: string): Promise<void> {
+  await db.transaction("rw", [db.events, db.outbox], async () => {
+    const event = await db.events.get(eventId);
+    if (event)
+      await updateRecord<StoryEvent>("events", eventId, { threadIds: toggled(event.threadIds ?? [], threadId) });
+  });
+}
+
+// Make a scene that shows a timeline event, with the event's characters in it.
+export async function sceneFromEvent(event: StoryEvent): Promise<Scene> {
+  const links = await db.event_participants.where("eventId").equals(event.id).toArray();
+  return createScene(event.ideaId, {
+    title: event.title,
+    summary: event.summary,
+    eventIds: [event.id],
+    characterIds: [...new Set(links.filter((link) => link.deleted === 0).map((link) => link.characterId))],
+  });
+}
+
 // Remove a scene and its pictures.
 export async function deleteScene(id: string): Promise<void> {
   const pictures = await db.scene_pictures.where("sceneId").equals(id).toArray();

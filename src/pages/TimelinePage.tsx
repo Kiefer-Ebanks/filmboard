@@ -41,6 +41,7 @@ import Sheet from "../components/Sheet.tsx";
 import TextField from "../components/TextField.tsx";
 import TimelineAcross from "../components/TimelineAcross.tsx";
 import { EventCastPicker, EventFaces } from "../components/EventCast.tsx";
+import EventScenes from "../components/EventScenes.tsx";
 import { useCharacters, useParticipants } from "../data/characters.ts";
 import type { Character, EventSide, StoryEvent } from "../data/db.ts";
 import { addEvent, deleteEvent, moveEvent, updateEvent, useEvents } from "../data/events.ts";
@@ -136,6 +137,7 @@ function EventEditor({
         />
         <span>Off screen (it happens, but the audience never sees it)</span>
       </label>
+      <EventScenes event={event} />
       <button
         type="button"
         className="button button-danger"
