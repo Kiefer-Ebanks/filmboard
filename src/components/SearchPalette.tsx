@@ -14,6 +14,8 @@ import Sheet from "./Sheet.tsx";
 const KIND_LABEL: Record<SearchKind, string> = {
   idea: "Idea",
   character: "Character",
+  scene: "Scene",
+  location: "Location",
   event: "Event",
   beat: "Beat",
   note: "Note",
@@ -108,7 +110,7 @@ function SearchPalette({ onDone }: { onDone: () => void }) {
         className="input"
         type="search"
         value={query}
-        placeholder="Ideas, characters, events, beats, notes…"
+        placeholder="Ideas, characters, scenes, events, notes…"
         aria-label="Search"
         aria-controls="search-results"
         aria-activedescendant={results[active] ? `search-${results[active].id}` : undefined}

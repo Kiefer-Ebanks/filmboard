@@ -1971,3 +1971,310 @@ select.input {
   font-weight: 700;
   color: var(--accent-strong);
 }
+
+/* ---- Scenes: the corkboard (pages/ScenesPage.tsx) ---- */
+
+/* Index cards in a grid: one column on a phone, as many as fit on desktop. */
+.corkboard {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.scene-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 150px;
+  padding-left: calc(var(--space-4) + 6px);
+  cursor: grab;
+  touch-action: manipulation;
+  /* A faint red rule under the top line, like a real index card */
+  background-image: linear-gradient(transparent 38px, rgba(214, 69, 91, 0.25) 38px, rgba(214, 69, 91, 0.25) 39px, transparent 39px);
+}
+
+.scene-card.dragging {
+  z-index: 3;
+  cursor: grabbing;
+  box-shadow: 0 10px 28px rgba(25, 35, 55, 0.18);
+}
+
+.scene-card.faded {
+  opacity: 0.35;
+}
+
+/* Thread colours as stripes down the card's left edge */
+.scene-stripes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  overflow: hidden;
+}
+
+.scene-stripes span {
+  width: 5px;
+}
+
+.scene-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-1);
+}
+
+.scene-number {
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 1.5em;
+}
+
+.scene-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.scene-heading.big {
+  font-size: 14px;
+  margin: 0;
+}
+
+.scene-title {
+  font-size: 15px;
+}
+
+.scene-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.scene-card .event-faces {
+  margin-top: auto;
+}
+
+/* Status chips, from grey (an idea) to purple (locked) */
+.scene-status {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #eef0f4;
+  color: var(--text-muted);
+}
+
+.scene-status.status-outlined {
+  background: #fff3df;
+  color: #9a5a00;
+}
+
+.scene-status.status-drafted {
+  background: #e3f0fb;
+  color: #1f5f9e;
+}
+
+.scene-status.status-revised {
+  background: #e1f4ee;
+  color: #176b57;
+}
+
+.scene-status.status-locked {
+  background: var(--accent);
+  color: #fff;
+}
+
+.thread-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---- A scene's reference pictures (pages/ScenePage.tsx) ---- */
+
+.picture-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--space-2);
+}
+
+.picture-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.picture-thumb img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.picture-large {
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+/* ---- Locations and threads ---- */
+
+.location-top {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.location-photo {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.location-fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.thread-card {
+  border-left: 6px solid;
+}
+
+/* ---- Story order vs telling order (pages/StoryOrderPage.tsx) ---- */
+
+.order-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Each row: the scene on the left, its strip of the timeline on the right.
+   On a phone they stack. */
+.order-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 2fr;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.order-key {
+  border-top: 0;
+  padding-bottom: 0;
+}
+
+.order-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.order-ends span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 45%;
+}
+
+.order-scene {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  color: inherit;
+  text-decoration: none;
+}
+
+.order-scene strong {
+  margin-right: var(--space-2);
+}
+
+.order-flashback {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fff3df;
+  color: #9a5a00;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.order-strip {
+  position: relative;
+  display: block;
+  height: 42px;
+}
+
+.order-line {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 12px;
+  border-top: 2px solid var(--border);
+}
+
+.order-tick {
+  position: absolute;
+  top: 9px;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  background: var(--border);
+}
+
+.order-dot {
+  position: absolute;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.order-names {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .order-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* How many scenes a roadmap beat has; "No scenes yet" in orange so gaps stand out. */
+.beat-scenes {
+  color: var(--text-muted);
+}
+
+.beat-scenes.none {
+  color: #9a5a00;
+}

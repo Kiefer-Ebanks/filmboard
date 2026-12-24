@@ -50,6 +50,7 @@ export async function addEvent(
     // Unless you picked a side, go opposite the event before, so cards
     // alternate above and below the line and take less room.
     side: input.side ?? (before?.side === "above" ? "below" : "above"),
+    threadIds: [],
   });
 }
 

@@ -80,6 +80,7 @@ export type StoryEvent = SyncedRecord & {
   storyTime: string; // a free label for when it happens: "Day 3", "Ten years earlier", "1994"
   offscreen: 0 | 1; // 1 = it happens but the audience never sees it (backstory)
   side: EventSide; // which side of the line its card sits on (desktop timeline)
+  threadIds: string[]; // the threads (subplots) it belongs to (phase 4)
 };
 
 // Above or below the timeline's line. Cards on opposite sides can overlap
@@ -159,6 +160,70 @@ export type RelationshipChange = SyncedRecord & {
   note: string;
 };
 
+// ---------------------------------------------------------------------------
+// Phase 4: scenes and structure
+// ---------------------------------------------------------------------------
+
+// How far along a scene is, from first thought to final.
+export type SceneStatus = "idea" | "outlined" | "drafted" | "revised" | "locked";
+
+// One scene, in TELLING order (the order the audience sees things), which
+// can differ from the timeline's story order: that gap is where flashbacks
+// and reveals live.
+//
+// Who's in it, which events it shows and which threads it belongs to are
+// kept as lists of ids on the scene itself. If one of those is deleted
+// later, the screens simply skip ids they can't find.
+export type Scene = SyncedRecord & {
+  ideaId: string;
+  position: number; // telling order (same scheme as beats)
+  title: string;
+  summary: string; // what happens
+  whyItMatters: string; // how it connects to the wider story
+  status: SceneStatus;
+  beatId: string | null; // the roadmap beat it's filed under
+  locationId: string | null; // where it happens
+  timeOfDay: string; // DAY, NIGHT, CONTINUOUS... or your own word ("" = not set)
+  characterIds: string[]; // who's in it
+  eventIds: string[]; // the timeline events it shows
+  threadIds: string[]; // the threads (subplots) it belongs to
+};
+
+// Inside, outside, or both: the first part of a screenplay scene heading.
+export type LocationSetting = "INT" | "EXT" | "INT/EXT";
+
+// A place scenes happen. Gives scene headings ("INT. LIFEGUARD TOWER - DAY")
+// and, later, a list of places to shoot.
+export type Location = SyncedRecord & {
+  ideaId: string;
+  position: number;
+  name: string;
+  setting: LocationSetting;
+  description: string; // what it's like, and notes
+  photo: string; // a reference picture, "data:image/jpeg;base64,..." ("" = none)
+};
+
+// A thread is a subplot (A-story, B-story, the romance...). Scenes and events
+// can be tagged with threads, and any view can be filtered by one.
+export type Thread = SyncedRecord & {
+  ideaId: string;
+  position: number;
+  name: string;
+  color: string;
+};
+
+// A reference picture on a scene: a sketch from the sketch pad or a photo.
+// Stored apart from the scene (like mood board pictures) so editing the
+// scene's words doesn't re-send its pictures.
+export type ScenePicture = SyncedRecord & {
+  ideaId: string;
+  sceneId: string;
+  position: number;
+  image: string; // "data:image/jpeg;base64,..."
+  strokes: unknown[]; // a sketch's strokes, so it stays editable ([] for photos)
+  caption: string;
+};
+
 // One waiting change in the outbox. When you edit something we save the record
 // AND add an entry here. Sync sends everything in the outbox to the cloud, then
 // clears it. If you're offline the entries simply wait.
@@ -187,6 +252,10 @@ export const SYNCED_TABLES = [
   "event_participants", // after events and characters, which they point at
   "relationships",
   "relationship_changes",
+  "locations", // phase 4; scenes point at locations, so these go first
+  "threads",
+  "scenes",
+  "scene_pictures", // after scenes, which they point at
 ] as const;
 export type SyncedTableName = (typeof SYNCED_TABLES)[number];
 
@@ -202,6 +271,10 @@ class FilmBoardDB extends Dexie {
   event_participants!: EntityTable<EventParticipant, "id">;
   relationships!: EntityTable<Relationship, "id">;
   relationship_changes!: EntityTable<RelationshipChange, "id">;
+  locations!: EntityTable<Location, "id">;
+  threads!: EntityTable<Thread, "id">;
+  scenes!: EntityTable<Scene, "id">;
+  scene_pictures!: EntityTable<ScenePicture, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
 
@@ -281,6 +354,24 @@ class FilmBoardDB extends Dexie {
       relationships: "id, ideaId, updatedAt",
       relationship_changes: "id, ideaId, relationshipId, updatedAt",
     });
+
+    // Schema version 7 (phase 4): scenes, locations, threads and scene
+    // pictures. Events saved before get an empty list of threads.
+    this.version(7)
+      .stores({
+        locations: "id, ideaId, updatedAt",
+        threads: "id, ideaId, updatedAt",
+        scenes: "id, ideaId, updatedAt",
+        scene_pictures: "id, ideaId, sceneId, updatedAt",
+      })
+      .upgrade((tx) =>
+        tx
+          .table("events")
+          .toCollection()
+          .modify((event) => {
+            event.threadIds ??= [];
+          }),
+      );
   }
 }
 

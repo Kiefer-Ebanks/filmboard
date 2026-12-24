@@ -7,10 +7,12 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { addBeat, updateBeat } from "./beats.ts";
+import { createCharacter, updateCharacter } from "./characters.ts";
 import { addEvent } from "./events.ts";
 import { db, type Note } from "./db.ts";
 import { createIdea } from "./ideas.ts";
 import { deleteRecord, newId, now, saveRecord, updateRecord } from "./records.ts";
+import { createScene } from "./scenes.ts";
 
 // Save a new note. Leave ideaId out (or null) to put it in the Inbox.
 export async function createNote(
@@ -76,6 +78,25 @@ export async function turnNoteIntoEvent(note: Note, ideaId: string) {
   const event = await addEvent(ideaId, { title, summary: rest });
   await deleteNote(note.id);
   return event;
+}
+
+// "Turn into > Character": adds a character to the chosen idea's cast, with
+// the note's first line as their name and the rest as their description.
+export async function turnNoteIntoCharacter(note: Note, ideaId: string) {
+  const { title, rest } = splitNote(note.body);
+  const character = await createCharacter(ideaId, { name: title });
+  if (rest) await updateCharacter(character.id, { description: rest });
+  await deleteNote(note.id);
+  return character;
+}
+
+// "Turn into > Scene": adds a scene at the end of the chosen idea's
+// corkboard, with the note's first line as its title and the rest as what happens.
+export async function turnNoteIntoScene(note: Note, ideaId: string) {
+  const { title, rest } = splitNote(note.body);
+  const scene = await createScene(ideaId, { title, summary: rest });
+  await deleteNote(note.id);
+  return scene;
 }
 
 // Newest first.
