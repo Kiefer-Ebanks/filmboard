@@ -36,7 +36,7 @@ function toCamel(key: string): string {
 
 // Yes/no fields. The app stores them as 1/0 (IndexedDB can't index true/false),
 // the database as true/false.
-const FLAG_FIELDS = ["deleted", "pinned", "archived", "offscreen"];
+const FLAG_FIELDS = ["deleted", "pinned", "archived", "offscreen", "done"];
 
 // App record -> database row.
 function toRow(record: SyncedRecord): Record<string, unknown> {

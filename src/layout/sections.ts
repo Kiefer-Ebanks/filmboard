@@ -21,6 +21,7 @@ export const IDEA_SECTIONS: IdeaSection[] = [
   { path: "scenes", label: "Scenes", icon: "scenes", phase: 4, tab: true },
   // Opened from the overview on a phone, to keep the tab bar to four tabs.
   { path: "mood", label: "Mood board", icon: "mood", phase: 2, tab: false },
+  { path: "revisions", label: "Revisions", icon: "revisions", phase: 6, tab: false },
 ];
 
 // Width (in CSS pixels) where the layout switches from phone to desktop.

@@ -136,6 +136,16 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
   await copyAll("scripts", live(await db.scripts.where("ideaId").equals(id).toArray()), (script) => ({
     sceneId: relink(script.sceneId),
   }));
+  // Revision notes come along (their lines keep the same ids inside the
+  // copied drafts). Snapshots stay with the original: they're its history.
+  await copyAll(
+    "revision_notes",
+    live(await db.revision_notes.where("ideaId").equals(id).toArray()),
+    (note) => ({
+      sceneId: note.sceneId ? relink(note.sceneId) : null,
+      scriptId: note.scriptId ? relink(note.scriptId) : null,
+    }),
+  );
   await copyAll("scene_pictures", live(await db.scene_pictures.where("ideaId").equals(id).toArray()), (picture) => ({
     sceneId: relink(picture.sceneId),
   }));

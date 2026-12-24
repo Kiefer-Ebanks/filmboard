@@ -258,6 +258,31 @@ export type Script = SyncedRecord & {
   prose: string;
 };
 
+// A saved copy of a draft, taken before a big rewrite (phase 6). It never
+// changes after it's made (only its name can), so you can compare the draft
+// with it, or roll the draft back to it.
+export type Snapshot = SyncedRecord & {
+  ideaId: string;
+  sceneId: string;
+  scriptId: string; // the draft it was taken from
+  name: string; // e.g. "Before cutting the argument"
+  lines: ScriptLine[]; // the draft's screenplay at the time
+  prose: string; // or its prose
+};
+
+// A note to yourself about something to fix (phase 6), e.g. "punch this up".
+// It can be about the whole idea, a scene, or one line of a draft. All of
+// them are listed together in the revision queue until you tick them off.
+export type RevisionNote = SyncedRecord & {
+  ideaId: string;
+  sceneId: string | null; // null = about the idea as a whole
+  scriptId: string | null; // set when the note is on a line of a draft
+  lineId: string | null; // which line
+  quote: string; // the words the note is on, kept so the queue can show them
+  text: string;
+  done: 0 | 1; // 1 = dealt with
+};
+
 // One waiting change in the outbox. When you edit something we save the record
 // AND add an entry here. Sync sends everything in the outbox to the cloud, then
 // clears it. If you're offline the entries simply wait.
@@ -291,6 +316,8 @@ export const SYNCED_TABLES = [
   "scenes",
   "scene_pictures", // after scenes, which they point at
   "scripts", // phase 5; also after scenes
+  "snapshots", // phase 6; after scenes
+  "revision_notes",
 ] as const;
 export type SyncedTableName = (typeof SYNCED_TABLES)[number];
 
@@ -311,6 +338,8 @@ class FilmBoardDB extends Dexie {
   scenes!: EntityTable<Scene, "id">;
   scene_pictures!: EntityTable<ScenePicture, "id">;
   scripts!: EntityTable<Script, "id">;
+  snapshots!: EntityTable<Snapshot, "id">;
+  revision_notes!: EntityTable<RevisionNote, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
 
@@ -421,6 +450,12 @@ class FilmBoardDB extends Dexie {
             scene.scriptId ??= null;
           }),
       );
+
+    // Schema version 9 (phase 6): snapshots of drafts, and revision notes.
+    this.version(9).stores({
+      snapshots: "id, ideaId, scriptId, updatedAt",
+      revision_notes: "id, ideaId, sceneId, updatedAt",
+    });
   }
 }
 
