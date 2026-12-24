@@ -75,6 +75,7 @@ Some phases add a new file to `supabase/migrations/`. Run it in the Supabase SQL
 | `20261222010000_purge_deleted_rows.sql` | 1 | daily job that permanently removes deleted rows after 30 days |
 | `20261222020000_idea_template.sql` | 1 | remembers which roadmap template each idea uses |
 | `20261224000000_phase2_events_moodboards.sql` | 2 | timeline events, mood boards and their pictures; clean-up job covers them |
+| `20261224010000_event_side.sql` | 2 | which side of the timeline's line each event sits on |
 
 ## One-time setup: Vercel (hosting)
 
