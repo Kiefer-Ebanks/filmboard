@@ -7,7 +7,8 @@
 // what you typed, and only takes the saved value when you're NOT typing in it
 // (for example when a sync brings in an edit from your other device).
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import SuggestInput from "./SuggestInput.tsx";
 
 type TextFieldProps = {
   label: string;
@@ -31,8 +32,6 @@ export default function TextField({
   suggestions,
 }: TextFieldProps) {
   const [text, setText] = useState(value);
-  // A unique id that links the box to its list of suggestions.
-  const listId = useId();
   const focused = useRef(false);
 
   // Take in outside changes, but never while you're typing in this box.
@@ -60,17 +59,19 @@ export default function TextField({
       <span>{label}</span>
       {multiline ? (
         <textarea rows={rows} {...shared} />
+      ) : suggestions?.length ? (
+        // A box with our own dropdown of suggestions (see SuggestInput.tsx)
+        <SuggestInput
+          suggestions={suggestions}
+          value={text}
+          placeholder={placeholder}
+          onFocus={shared.onFocus}
+          onBlur={shared.onBlur}
+          onChange={(value) => shared.onChange({ target: { value } })}
+        />
       ) : (
-        <input {...shared} list={suggestions?.length ? listId : undefined} />
+        <input {...shared} />
       )}
-      {/* The browser shows these under the box as you type */}
-      {suggestions?.length ? (
-        <datalist id={listId}>
-          {suggestions.map((suggestion) => (
-            <option key={suggestion} value={suggestion} />
-          ))}
-        </datalist>
-      ) : null}
     </label>
   );
 }
