@@ -2843,3 +2843,121 @@ select.input {
   max-width: 560px;
   aspect-ratio: 16 / 9;
 }
+
+/* ---- Shot lists (components/SceneShots.tsx) ---- */
+
+.shot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.shot-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.shot-card.dragging {
+  z-index: 3;
+  box-shadow: 0 8px 24px rgba(25, 35, 55, 0.18);
+}
+
+.shot-card.shot-done {
+  opacity: 0.7;
+}
+
+.shot-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.drag-handle {
+  cursor: grab;
+  touch-action: none; /* the handle drags; the rest of the card scrolls */
+  letter-spacing: -2px;
+}
+
+.shot-number {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.shot-shot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shot-shot input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* Desktop: the frame on the left, the details on the right. Phone: stacked. */
+.shot-body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (max-width: 899px) {
+  .shot-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shot-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: #fafbfd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.shot-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shot-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.shot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (max-width: 599px) {
+  .shot-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cast-chip.small-chip {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.shot-delete {
+  align-self: flex-start;
+  color: var(--danger, #b42318);
+}
