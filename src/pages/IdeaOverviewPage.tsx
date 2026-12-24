@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import TextField from "../components/TextField.tsx";
 import { STATUS_LABELS, useBeats } from "../data/beats.ts";
 import type { BeatStatus, IdeaFormat, IdeaStage } from "../data/db.ts";
+import { useEvents } from "../data/events.ts";
 import { FORMAT_LABELS, STAGE_LABELS, updateIdea, useIdea } from "../data/ideas.ts";
 import { deleteNote, useIdeaNotes } from "../data/notes.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
@@ -14,6 +15,7 @@ export default function IdeaOverviewPage() {
   const { ideaId } = useParams(); // the :ideaId part of the URL
   const idea = useIdea(ideaId);
   const beats = useBeats(ideaId);
+  const events = useEvents(ideaId);
   const notes = useIdeaNotes(ideaId);
 
   if (idea === undefined) return null; // still loading
@@ -110,6 +112,32 @@ export default function IdeaOverviewPage() {
         ) : (
           <p className="muted">No beats yet. Start from a template like three-act or Save the Cat.</p>
         )}
+      </div>
+
+      {/* ---- Timeline at a glance ---- */}
+      <div className="card stack">
+        <div className="page-head">
+          <h2 className="card-title">Timeline</h2>
+          <Link to={`/ideas/${idea.id}/timeline`} className="button">
+            Open timeline
+          </Link>
+        </div>
+        <p className="muted">
+          {events && events.length > 0
+            ? `${events.length} ${events.length === 1 ? "event" : "events"}, from "${events[0].title}" to "${events.at(-1)!.title}"`
+            : "No events yet. Add what happens, in the order it really happens."}
+        </p>
+      </div>
+
+      {/* ---- Mood board (on a phone, this is the way in) ---- */}
+      <div className="card stack">
+        <div className="page-head">
+          <h2 className="card-title">Mood board</h2>
+          <Link to={`/ideas/${idea.id}/mood`} className="button">
+            Open mood board
+          </Link>
+        </div>
+        <p className="muted">Pictures, colours and words for the look and feel of the story.</p>
       </div>
 
       {/* ---- Notes filed to this idea ---- */}
