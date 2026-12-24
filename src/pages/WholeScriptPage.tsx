@@ -76,7 +76,7 @@ export default function WholeScriptPage() {
               {written} of {scenes.length} {scenes.length === 1 ? "scene" : "scenes"} written
               {story ? ` · ${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : ""}
             </p>
-            <div className="row">
+            <div className="button-row">
               {story ? (
                 <button
                   type="button"
