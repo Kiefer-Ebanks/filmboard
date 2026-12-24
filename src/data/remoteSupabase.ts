@@ -13,6 +13,11 @@ import type { RemoteStore } from "./sync.ts";
 // How many rows to send or fetch per request (keeps each request small).
 const PAGE_SIZE = 500;
 
+// Pictures can be a megabyte or more each, so their table moves a few at a time.
+function pageSize(table: SyncedTableName): number {
+  return table === "moodboard_files" ? 10 : PAGE_SIZE;
+}
+
 // When pulling, look back this far before the last sync time. Two saves that
 // land at almost the same moment can finish in a different order than they
 // started; the overlap makes sure neither is missed. Fetching a row twice is
@@ -31,7 +36,7 @@ function toCamel(key: string): string {
 
 // Yes/no fields. The app stores them as 1/0 (IndexedDB can't index true/false),
 // the database as true/false.
-const FLAG_FIELDS = ["deleted", "pinned", "archived"];
+const FLAG_FIELDS = ["deleted", "pinned", "archived", "offscreen"];
 
 // App record -> database row.
 function toRow(record: SyncedRecord): Record<string, unknown> {
@@ -58,8 +63,9 @@ function toRecord(row: Record<string, unknown>): SyncedRecord {
 
 export const supabaseRemote: RemoteStore = {
   async push(table: SyncedTableName, records: SyncedRecord[]) {
-    for (let start = 0; start < records.length; start += PAGE_SIZE) {
-      const page = records.slice(start, start + PAGE_SIZE).map(toRow);
+    const size = pageSize(table);
+    for (let start = 0; start < records.length; start += size) {
+      const page = records.slice(start, start + size).map(toRow);
       // upsert = insert new rows, or overwrite rows with the same id.
       // The database trigger refuses to overwrite a newer row with an older one.
       const { error } = await supabase.from(table).upsert(page, { onConflict: "id" });
@@ -75,7 +81,7 @@ export const supabaseRemote: RemoteStore = {
 
     // Fetch page after page, oldest change first, until a short page says we're done.
     for (;;) {
-      let query = supabase.from(table).select("*").order("synced_at", { ascending: true }).limit(PAGE_SIZE);
+      let query = supabase.from(table).select("*").order("synced_at", { ascending: true }).limit(pageSize(table));
       if (cursor) query = query.gt("synced_at", cursor);
       // No need to filter by user: the security rules only return your own rows.
       const { data, error } = await query;
@@ -89,7 +95,7 @@ export const supabaseRemote: RemoteStore = {
         latest = last;
         cursor = last;
       }
-      if (data.length < PAGE_SIZE) break;
+      if (data.length < pageSize(table)) break;
     }
 
     return { records, latest };
