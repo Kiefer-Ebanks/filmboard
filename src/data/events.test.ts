@@ -67,10 +67,23 @@ describe("timeline events", () => {
     await addEvent(idea.id, { title: "A" });
     const time = new Date().toISOString();
     await db.moodboards.put({
-      id: idea.id, ideaId: idea.id, createdAt: time, updatedAt: time, deleted: 0, elements: [{ id: "x" }], background: "#fff",
+      id: idea.id,
+      ideaId: idea.id,
+      createdAt: time,
+      updatedAt: time,
+      deleted: 0,
+      elements: [{ id: "x" }],
+      background: "#fff",
     });
     await db.moodboard_files.put({
-      id: "f1", ideaId: idea.id, fileId: "abc", mimeType: "image/png", dataUrl: "data:,", createdAt: time, updatedAt: time, deleted: 0,
+      id: "f1",
+      ideaId: idea.id,
+      fileId: "abc",
+      mimeType: "image/png",
+      dataUrl: "data:,",
+      createdAt: time,
+      updatedAt: time,
+      deleted: 0,
     });
 
     const copy = (await duplicateIdea(idea.id))!;
