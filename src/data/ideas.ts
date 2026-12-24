@@ -100,6 +100,7 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
   await copyAll("beats", live(await db.beats.where("ideaId").equals(id).toArray()));
   await copyAll("threads", live(await db.threads.where("ideaId").equals(id).toArray()));
   await copyAll("locations", live(await db.locations.where("ideaId").equals(id).toArray()));
+  await copyAll("props", live(await db.props.where("ideaId").equals(id).toArray()));
   await copyAll("events", live(await db.events.where("ideaId").equals(id).toArray()), (event) => ({
     threadIds: (event.threadIds ?? []).map(relink),
   }));
@@ -129,12 +130,18 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
     characterIds: scene.characterIds.map(relink),
     eventIds: scene.eventIds.map(relink),
     threadIds: scene.threadIds.map(relink),
+    propIds: (scene.propIds ?? []).map(relink),
     // The chosen draft is copied below, so it gets its new id from newIds
     // (picked now, before the drafts are saved).
     scriptId: scene.scriptId ? relinkAhead(scene.scriptId) : null,
   }));
   await copyAll("scripts", live(await db.scripts.where("ideaId").equals(id).toArray()), (script) => ({
     sceneId: relink(script.sceneId),
+  }));
+  // Shots, with who's in each.
+  await copyAll("shots", live(await db.shots.where("ideaId").equals(id).toArray()), (shot) => ({
+    sceneId: relink(shot.sceneId),
+    characterIds: shot.characterIds.map(relink),
   }));
   // Revision notes come along (their lines keep the same ids inside the
   // copied drafts). Snapshots stay with the original: they're its history.
