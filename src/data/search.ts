@@ -1,11 +1,11 @@
 // File: search.ts
-// "Search everything": finds ideas, characters, events, beats and notes
+// "Search everything": finds ideas, characters, scenes, locations, events, beats and notes
 // whose text contains what you typed. It all runs on the device (the data
 // is already there), so it works offline and answers as you type.
 
 import { db } from "./db.ts";
 
-export type SearchKind = "idea" | "character" | "event" | "beat" | "note";
+export type SearchKind = "idea" | "character" | "scene" | "location" | "event" | "beat" | "note";
 
 export type SearchResult = {
   kind: SearchKind;
@@ -41,18 +41,20 @@ function matches(fields: string[], words: string[]): string | null {
 }
 
 // Search everything for `query`. At most `limit` results, ideas first,
-// then characters, events, beats and notes.
+// then characters, scenes, locations, events, beats and notes.
 export async function searchEverything(query: string, limit = 40): Promise<SearchResult[]> {
   const folded = fold(query.trim());
   if (!folded) return [];
   const words = folded.split(/\s+/);
   const live = <T extends { deleted: 0 | 1 }>(rows: T[]) => rows.filter((row) => row.deleted === 0);
-  const [ideas, characters, events, beats, notes] = await Promise.all([
+  const [ideas, characters, events, beats, notes, scenes, locations] = await Promise.all([
     db.ideas.toArray().then(live),
     db.characters.toArray().then(live),
     db.events.toArray().then(live),
     db.beats.toArray().then(live),
     db.notes.toArray().then(live),
+    db.scenes.toArray().then(live),
+    db.locations.toArray().then(live),
   ]);
   const ideaTitle = new Map(ideas.map((idea) => [idea.id, idea.title]));
   const results: SearchResult[] = [];
@@ -87,6 +89,34 @@ export async function searchEverything(query: string, limit = 40): Promise<Searc
       },
       matches(fields, words),
       c.role,
+    );
+  }
+  for (const s of scenes) {
+    add(
+      s.ideaId,
+      {
+        kind: "scene",
+        id: s.id,
+        title: s.title,
+        ideaTitle: ideaTitle.get(s.ideaId) ?? "",
+        to: `/ideas/${s.ideaId}/scenes/s/${s.id}`,
+      },
+      matches([s.title, s.summary, s.whyItMatters], words),
+      "",
+    );
+  }
+  for (const l of locations) {
+    add(
+      l.ideaId,
+      {
+        kind: "location",
+        id: l.id,
+        title: l.name,
+        ideaTitle: ideaTitle.get(l.ideaId) ?? "",
+        to: `/ideas/${l.ideaId}/scenes/locations`,
+      },
+      matches([l.name, l.description], words),
+      l.setting,
     );
   }
   for (const e of events) {
