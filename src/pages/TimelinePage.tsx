@@ -40,7 +40,9 @@ import PremiseStrip from "../components/PremiseStrip.tsx";
 import Sheet from "../components/Sheet.tsx";
 import TextField from "../components/TextField.tsx";
 import TimelineAcross from "../components/TimelineAcross.tsx";
-import type { EventSide, StoryEvent } from "../data/db.ts";
+import { EventCastPicker, EventFaces } from "../components/EventCast.tsx";
+import { useCharacters, useParticipants } from "../data/characters.ts";
+import type { Character, EventSide, StoryEvent } from "../data/db.ts";
 import { addEvent, deleteEvent, moveEvent, updateEvent, useEvents } from "../data/events.ts";
 import { useIdea } from "../data/ideas.ts";
 import { useIsDesktop } from "../lib/useIsDesktop.ts";
@@ -52,7 +54,17 @@ import NotFoundPage from "./NotFoundPage.tsx";
 //   showTime: true when this event's story time differs from the one before,
 //             so the label appears only where time moves on.
 // ---------------------------------------------------------------------------
-function EventItem({ event, showTime, onOpen }: { event: StoryEvent; showTime: boolean; onOpen: () => void }) {
+function EventItem({
+  event,
+  showTime,
+  faces,
+  onOpen,
+}: {
+  event: StoryEvent;
+  showTime: boolean;
+  faces: Character[]; // who's in it
+  onOpen: () => void;
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: event.id });
   const style = { transform: CSS.Transform.toString(transform), transition };
 
@@ -74,6 +86,7 @@ function EventItem({ event, showTime, onOpen }: { event: StoryEvent; showTime: b
           <strong>{event.title || "Untitled event"}</strong>
           {event.summary ? <span className="beat-summary">{event.summary}</span> : null}
           {event.offscreen ? <span className="chip tl-chip">Off screen</span> : null}
+          <EventFaces cast={faces} />
         </button>
       </div>
     </li>
@@ -83,10 +96,23 @@ function EventItem({ event, showTime, onOpen }: { event: StoryEvent; showTime: b
 // ---------------------------------------------------------------------------
 // The sheet for editing one event.
 // ---------------------------------------------------------------------------
-function EventEditor({ event, timeLabels, onClose }: { event: StoryEvent; timeLabels: string[]; onClose: () => void }) {
+function EventEditor({
+  event,
+  timeLabels,
+  cast,
+  inEvent,
+  onClose,
+}: {
+  event: StoryEvent;
+  timeLabels: string[];
+  cast: Character[];
+  inEvent: Set<string>;
+  onClose: () => void;
+}) {
   return (
     <div className="stack">
       <TextField label="What happens" value={event.title} onSave={(title) => updateEvent(event.id, { title })} />
+      <EventCastPicker event={event} cast={cast} inEvent={inEvent} />
       <TextField
         label="Story time"
         value={event.storyTime}
@@ -189,6 +215,8 @@ export default function TimelinePage() {
   const { ideaId } = useParams();
   const idea = useIdea(ideaId);
   const events = useEvents(ideaId);
+  const cast = useCharacters(ideaId);
+  const links = useParticipants(ideaId);
   const isDesktop = useIsDesktop();
   const [sheet, setSheet] = useState<SheetState>(null);
 
@@ -200,8 +228,17 @@ export default function TimelinePage() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  if (idea === undefined || events === undefined) return null; // still loading
+  if (idea === undefined || events === undefined || cast === undefined || links === undefined) return null; // loading
   if (idea === null) return <NotFoundPage />;
+
+  // Who's in each event: event id -> characters, in cast order.
+  const facesOf = new Map<string, Character[]>();
+  for (const character of cast) {
+    for (const link of links) {
+      if (link.characterId === character.id)
+        facesOf.set(link.eventId, [...(facesOf.get(link.eventId) ?? []), character]);
+    }
+  }
 
   // Every distinct time label used so far, for suggestions.
   const timeLabels = [...new Set(events.map((event) => event.storyTime).filter(Boolean))];
@@ -258,6 +295,7 @@ export default function TimelinePage() {
             <TimelineAcross
               events={[]}
               showTime={[]}
+              facesOf={facesOf}
               onOpen={() => {}}
               onAdd={(atIndex, side) => setSheet({ kind: "add", atIndex, side })}
               onMove={() => {}}
@@ -275,6 +313,7 @@ export default function TimelinePage() {
             <TimelineAcross
               events={events}
               showTime={showTime}
+              facesOf={facesOf}
               onOpen={(eventId) => setSheet({ kind: "edit", eventId })}
               onAdd={(atIndex, side) => setSheet({ kind: "add", atIndex, side })}
               onMove={(eventId, toIndex, side) => moveEvent(idea.id, eventId, toIndex, side)}
@@ -289,6 +328,7 @@ export default function TimelinePage() {
                       key={event.id}
                       event={event}
                       showTime={showTime[index]}
+                      faces={facesOf.get(event.id) ?? []}
                       onOpen={() => setSheet({ kind: "edit", eventId: event.id })}
                     />
                   ))}
@@ -309,7 +349,15 @@ export default function TimelinePage() {
 
       {/* ---- Sheets ---- */}
       <Sheet open={sheet?.kind === "edit" && editing !== undefined} onClose={() => setSheet(null)} title="Edit event">
-        {editing ? <EventEditor event={editing} timeLabels={timeLabels} onClose={() => setSheet(null)} /> : null}
+        {editing ? (
+          <EventEditor
+            event={editing}
+            timeLabels={timeLabels}
+            cast={cast}
+            inEvent={new Set((facesOf.get(editing.id) ?? []).map((character) => character.id))}
+            onClose={() => setSheet(null)}
+          />
+        ) : null}
       </Sheet>
 
       <Sheet open={sheet?.kind === "add"} onClose={() => setSheet(null)} title="Add event here">
