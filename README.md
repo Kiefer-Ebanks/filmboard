@@ -74,6 +74,7 @@ Some phases add a new file to `supabase/migrations/`. Run it in the Supabase SQL
 | `20261222000000_phase1_premise_beats_notes.sql` | 1 | premise fields, pin and archive on ideas; beats; notes |
 | `20261222010000_purge_deleted_rows.sql` | 1 | daily job that permanently removes deleted rows after 30 days |
 | `20261222020000_idea_template.sql` | 1 | remembers which roadmap template each idea uses |
+| `20261224000000_phase2_events_moodboards.sql` | 2 | timeline events, mood boards and their pictures; clean-up job covers them |
 
 ## One-time setup: Vercel (hosting)
 
