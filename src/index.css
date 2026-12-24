@@ -1601,3 +1601,160 @@ select.input {
   border-width: 2px;
   font-size: 9px !important;
 }
+
+/* ---- Character arc timeline ---- */
+
+.arc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.arc-zoom {
+  margin-left: auto;
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.arc-zoom .button {
+  width: var(--tap);
+  padding: 0;
+  font-size: 20px;
+}
+
+/* Names on the left, then the board, which scrolls sideways. */
+.arc-wrap {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+
+.arc-names {
+  position: relative;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+}
+
+.arc-scroll {
+  flex: 1;
+  overflow-x: auto;
+}
+
+.arc-board {
+  position: relative;
+}
+
+.arc-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.arc-guide {
+  stroke: var(--border);
+  stroke-dasharray: 3 5;
+}
+
+.arc-lane-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-2);
+  font-weight: 700;
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.arc-lane-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-time,
+.arc-event-name,
+.arc-note {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-time {
+  top: 6px;
+}
+
+.arc-event-name {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.arc-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* A dot: a 36px tap area around the visible dot. */
+.arc-dot {
+  position: absolute;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.arc-dot span {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--surface);
+  transition: transform 0.1s;
+}
+
+.arc-dot:hover span,
+.arc-dot.dragging span {
+  transform: scale(1.3);
+}
+
+.arc-dot.dragging {
+  z-index: 5;
+  cursor: grabbing;
+}
+
+/* The label right beside a focused dot. */
+.arc-focus-label {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 240px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 18px rgba(25, 35, 55, 0.14);
+}
+
+.arc-focus-label .button {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+}
+
+.arc-person {
+  border-left: 4px solid currentColor;
+}

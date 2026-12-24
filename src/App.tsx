@@ -20,6 +20,7 @@ import DoodleBackground from "./components/DoodleBackground.tsx";
 import UpdateBanner from "./components/UpdateBanner.tsx";
 import AppShell from "./layout/AppShell.tsx";
 import { IDEA_SECTIONS } from "./layout/sections.ts";
+import ArcsPage from "./pages/ArcsPage.tsx";
 import CastPage from "./pages/CastPage.tsx";
 import CharacterPage from "./pages/CharacterPage.tsx";
 import ComingSoonPage from "./pages/ComingSoonPage.tsx";
@@ -74,6 +75,7 @@ export default function App() {
                   <Route key="cast" path="cast">
                     <Route index element={<CastPage />} />
                     <Route path="c/:characterId" element={<CharacterPage />} />
+                    <Route path="arcs" element={<ArcsPage />} />
                   </Route>
                 ) : (
                   <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />
