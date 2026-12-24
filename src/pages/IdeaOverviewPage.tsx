@@ -9,6 +9,7 @@ import type { BeatStatus, IdeaFormat, IdeaStage } from "../data/db.ts";
 import { useEvents } from "../data/events.ts";
 import { FORMAT_LABELS, STAGE_LABELS, updateIdea, useIdea } from "../data/ideas.ts";
 import { deleteNote, useIdeaNotes } from "../data/notes.ts";
+import { useRevisionNotes } from "../data/revisions.ts";
 import { SCENE_STATUSES, useScenes } from "../data/scenes.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
 
@@ -19,6 +20,7 @@ export default function IdeaOverviewPage() {
   const events = useEvents(ideaId);
   const notes = useIdeaNotes(ideaId);
   const scenes = useScenes(ideaId);
+  const fixes = useRevisionNotes(ideaId);
 
   if (idea === undefined) return null; // still loading
   if (idea === null) return <NotFoundPage />;
@@ -162,6 +164,21 @@ export default function IdeaOverviewPage() {
           </Link>
         </div>
         <p className="muted">Pictures, colours and words for the look and feel of the story.</p>
+      </div>
+
+      {/* ---- Revisions: notes to fix and continuity checks (on a phone, this is the way in) ---- */}
+      <div className="card stack">
+        <div className="page-head">
+          <h2 className="card-title">Revisions</h2>
+          <Link to={`/ideas/${idea.id}/revisions`} className="button">
+            Open revisions
+          </Link>
+        </div>
+        <p className="muted">
+          {fixes && fixes.some((note) => note.done === 0)
+            ? `${fixes.filter((note) => note.done === 0).length} to fix, plus continuity checks.`
+            : "Notes to fix and continuity checks, all in one place."}
+        </p>
       </div>
 
       {/* ---- Notes filed to this idea ---- */}

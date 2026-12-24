@@ -2582,3 +2582,179 @@ select.input {
   margin: 0;
   font-size: 20px;
 }
+
+/* ---- Revision tools (phase 6) ---- */
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.count-bubble {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 7px;
+  margin-left: var(--space-1);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 22px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* A revision note: tick box, the words it's on, the note, delete */
+.rnote-list,
+.check-list,
+.snapshot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rnote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.rnote input[type="checkbox"] {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.rnote-body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rnote.done .rnote-body {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.rnote-where {
+  color: var(--text-muted);
+}
+
+.rnote-quote {
+  margin: 0 0 2px;
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--accent);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.rnote-mark {
+  width: 18px;
+  text-align: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.rnote-delete {
+  flex-shrink: 0;
+}
+
+.queue-head {
+  margin: var(--space-2) 0 0;
+  font-size: 15px;
+}
+
+.writing-notes-title {
+  margin: var(--space-2) 0 0;
+  font-size: 15px;
+}
+
+/* A purple mark in the margin of a script line that has a note on it */
+.sl.has-note {
+  position: relative;
+}
+
+.sl.has-note::before {
+  content: "✎";
+  position: absolute;
+  left: -22px;
+  top: 2px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.script-note-button {
+  color: var(--accent);
+}
+
+.prose-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Comparing with a snapshot: what's gone and what's new */
+.chg-removed,
+.chg-removed .sl-text {
+  color: #b42318;
+  text-decoration: line-through;
+  background: #fdecea;
+}
+
+.chg-added,
+.chg-added .sl-text {
+  background: #e7f6ec;
+  color: #11683a;
+}
+
+.snapshot-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.snapshot-name {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* Continuity checks */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.check-row:first-child {
+  border-top: 0;
+}
+
+.check-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff4d6;
+  color: #8a5a00;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

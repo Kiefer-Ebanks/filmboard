@@ -77,7 +77,7 @@ export function deleteSnapshot(id: string) {
 // ---------------------------------------------------------------------------
 
 // React hook: every revision note in an idea, oldest first.
-export function useIdeaNotes(ideaId: string | undefined): RevisionNote[] | undefined {
+export function useRevisionNotes(ideaId: string | undefined): RevisionNote[] | undefined {
   return useLiveQuery(
     async () =>
       ideaId
