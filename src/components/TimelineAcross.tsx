@@ -8,6 +8,8 @@
 //     above or below the line decides which side its card goes on.
 //   - Drag a card left or right to move it in time, or across the line to
 //     switch sides.
+//   - Or grab an event's dot on the line and slide it along: the event moves
+//     earlier or later and stays on its side.
 //   - Click a card to edit it.
 //
 // Positions are worked out here, in code, from the events' order (see
@@ -63,38 +65,55 @@ function indexAt(x: number, dotXs: number[]): number {
 }
 
 // ---------------------------------------------------------------------------
-// One card, with its stem and dot on the line. useDraggable makes it movable.
+// One card, with its stem and dot on the line. Both can be dragged:
+//   the card (id = event id): anywhere, including across the line;
+//   the dot (id = "dot:" + event id): only along the line, and the card and
+//   stem slide with it.
 // ---------------------------------------------------------------------------
+const DOT_PREFIX = "dot:";
+
 function Card({ event, x, showTime, onOpen }: { event: StoryEvent; x: number; showTime: boolean; onOpen: () => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: event.id });
+  const dot = useDraggable({ id: DOT_PREFIX + event.id });
   const above = event.side === "above";
   const place = above ? { bottom: BOARD_HEIGHT - LINE_Y + STEM } : { top: LINE_Y + STEM };
 
+  // While the dot is dragged, everything slides sideways with it (never up or down).
+  const slide = dot.transform ? `translateX(${dot.transform.x}px)` : undefined;
+  const cardMove = dot.transform ? slide : CSS.Translate.toString(transform);
+
   return (
     <>
-      {/* The stem and dot stay put while the card is dragged, so you can see where it came from */}
+      {/* The stem stays put while the card alone is dragged, so you can see where it came from */}
       <span
         className="ta-stem"
-        style={{ left: x + DOT_OFFSET - 1, top: above ? LINE_Y - STEM : LINE_Y, height: STEM }}
+        style={{ left: x + DOT_OFFSET - 1, top: above ? LINE_Y - STEM : LINE_Y, height: STEM, transform: slide }}
         aria-hidden="true"
       />
-      <span
-        className={`tl-dot ${event.offscreen ? "ta-dot-hollow" : ""}`}
-        style={{ left: x + DOT_OFFSET - 6, top: LINE_Y - 6 }}
-        aria-hidden="true"
-      />
+      {/* The dot: a bigger invisible button around the small visible dot, so it's easy to grab */}
+      <button
+        ref={dot.setNodeRef}
+        type="button"
+        className={`ta-dot-handle ${dot.isDragging ? "dragging" : ""}`}
+        style={{ left: x + DOT_OFFSET - 14, top: LINE_Y - 14, transform: slide }}
+        aria-label={`Slide ${event.title || "this event"} earlier or later`}
+        {...dot.attributes}
+        {...dot.listeners}
+      >
+        <span className={`tl-dot ${event.offscreen ? "ta-dot-hollow" : ""}`} aria-hidden="true" />
+      </button>
       <button
         ref={setNodeRef}
         type="button"
         className={`card ta-card ${above ? "ta-above" : "ta-below"} ${event.offscreen ? "tl-offscreen" : ""} ${
-          isDragging ? "dragging" : ""
+          isDragging || dot.isDragging ? "dragging" : ""
         }`}
         style={{
           left: x,
           width: CARD_WIDTH,
           maxHeight: CARD_HEIGHT,
           ...place,
-          transform: CSS.Translate.toString(transform),
+          transform: cardMove,
         }}
         onClick={onOpen}
         aria-label={`${event.title || "Untitled event"}. Click to edit, or drag to move.`}
@@ -149,7 +168,7 @@ export default function TimelineAcross({
 
   // Is the pointer over empty board, rather than a card?
   function onEmptyBoard(e: MouseEvent) {
-    return !(e.target as HTMLElement).closest(".ta-card");
+    return !(e.target as HTMLElement).closest(".ta-card, .ta-dot-handle");
   }
 
   function handleClick(e: MouseEvent) {
@@ -169,10 +188,14 @@ export default function TimelineAcross({
   function handleDragEnd(drag: DragEndEvent) {
     justDragged.current = true;
     window.setTimeout(() => (justDragged.current = false), 100);
-    const index = events.findIndex((event) => event.id === drag.active.id);
+    const draggedId = String(drag.active.id);
+    const byDot = draggedId.startsWith(DOT_PREFIX); // the dot was dragged, not the card
+    const eventId = byDot ? draggedId.slice(DOT_PREFIX.length) : draggedId;
+    const index = events.findIndex((event) => event.id === eventId);
     if (index < 0 || !board.current) return;
     const otherDots = dotXs.filter((_, i) => i !== index);
     const newDotX = dotXs[index] + drag.delta.x;
+    if (byDot) return onMove(eventId, indexAt(newDotX, otherDots), events[index].side);
     const moved = drag.active.rect.current.translated;
     const middleY = moved ? moved.top + moved.height / 2 - board.current.getBoundingClientRect().top : LINE_Y;
     const side: EventSide = middleY < LINE_Y ? "above" : "below";
