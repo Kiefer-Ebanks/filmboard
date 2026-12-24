@@ -109,6 +109,19 @@ export async function toggleSceneLink(
   });
 }
 
+// Add an id to one of a scene's lists, if it isn't there already (e.g. a
+// character who speaks in the script but wasn't in the scene yet).
+export async function addSceneLink(
+  sceneId: string,
+  list: "characterIds" | "eventIds" | "threadIds",
+  id: string,
+): Promise<void> {
+  await db.transaction("rw", [db.scenes, db.outbox], async () => {
+    const scene = await db.scenes.get(sceneId);
+    if (scene && !scene[list].includes(id)) await updateScene(sceneId, { [list]: [...scene[list], id] });
+  });
+}
+
 // Tag a timeline event with a thread, or untag it (same idea as toggleSceneLink).
 export async function toggleEventThread(eventId: string, threadId: string): Promise<void> {
   await db.transaction("rw", [db.events, db.outbox], async () => {
