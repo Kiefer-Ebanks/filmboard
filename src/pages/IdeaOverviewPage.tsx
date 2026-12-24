@@ -9,6 +9,7 @@ import type { BeatStatus, IdeaFormat, IdeaStage } from "../data/db.ts";
 import { useEvents } from "../data/events.ts";
 import { FORMAT_LABELS, STAGE_LABELS, updateIdea, useIdea } from "../data/ideas.ts";
 import { deleteNote, useIdeaNotes } from "../data/notes.ts";
+import { SCENE_STATUSES, useScenes } from "../data/scenes.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
 
 export default function IdeaOverviewPage() {
@@ -17,6 +18,7 @@ export default function IdeaOverviewPage() {
   const beats = useBeats(ideaId);
   const events = useEvents(ideaId);
   const notes = useIdeaNotes(ideaId);
+  const scenes = useScenes(ideaId);
 
   if (idea === undefined) return null; // still loading
   if (idea === null) return <NotFoundPage />;
@@ -126,6 +128,28 @@ export default function IdeaOverviewPage() {
           {events && events.length > 0
             ? `${events.length} ${events.length === 1 ? "event" : "events"}, from "${events[0].title}" to "${events.at(-1)!.title}"`
             : "No events yet. Add what happens, in the order it really happens."}
+        </p>
+      </div>
+
+      {/* ---- Scenes at a glance: how many, and how far along ---- */}
+      <div className="card stack">
+        <div className="page-head">
+          <h2 className="card-title">Scenes</h2>
+          <Link to={`/ideas/${idea.id}/scenes`} className="button">
+            Open scenes
+          </Link>
+        </div>
+        <p className="muted">
+          {scenes && scenes.length > 0
+            ? `${scenes.length} ${scenes.length === 1 ? "scene" : "scenes"}: ` +
+              SCENE_STATUSES.map(({ status, label }) => [
+                label,
+                scenes.filter((scene) => scene.status === status).length,
+              ])
+                .filter(([, count]) => count)
+                .map(([label, count]) => `${count} ${String(label).toLowerCase()}`)
+                .join(" · ")
+            : "No scenes yet. Add them in the order the audience will see them."}
         </p>
       </div>
 
