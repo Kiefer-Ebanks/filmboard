@@ -10,6 +10,7 @@ export type IdeaSection = {
   icon: IconName;
   phase: number; // build phase that fills this screen in (see the overhaul plan)
   tab: boolean; // shown in the phone's bottom tab bar? (the sidebar shows every section)
+  filmOnly?: boolean; // only for films (hidden for short stories)
 };
 
 export const IDEA_SECTIONS: IdeaSection[] = [
@@ -22,6 +23,7 @@ export const IDEA_SECTIONS: IdeaSection[] = [
   // Opened from the overview on a phone, to keep the tab bar to four tabs.
   { path: "mood", label: "Mood board", icon: "mood", phase: 2, tab: false },
   { path: "revisions", label: "Revisions", icon: "revisions", phase: 6, tab: false },
+  { path: "production", label: "Production", icon: "production", phase: 7, tab: false, filmOnly: true },
 ];
 
 // Width (in CSS pixels) where the layout switches from phone to desktop.
