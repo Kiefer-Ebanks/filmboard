@@ -31,6 +31,7 @@ import NotFoundPage from "./pages/NotFoundPage.tsx";
 import RoadmapPage from "./pages/RoadmapPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 import SharePage from "./pages/SharePage.tsx";
+import TimelinePage from "./pages/TimelinePage.tsx";
 
 export default function App() {
   return (
@@ -61,6 +62,8 @@ export default function App() {
                   <Route key="overview" index element={<IdeaOverviewPage />} />
                 ) : s.path === "roadmap" ? (
                   <Route key="roadmap" path="roadmap" element={<RoadmapPage />} />
+                ) : s.path === "timeline" ? (
+                  <Route key="timeline" path="timeline" element={<TimelinePage />} />
                 ) : (
                   <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />
                 ),

@@ -1070,3 +1070,219 @@ select.input {
   background: transparent;
   font-size: 20px;
 }
+
+/* ---- Story timeline ---- */
+
+/* A tick box with its label beside it. */
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The line every event hangs on. */
+.timeline::before {
+  content: "";
+  position: absolute;
+  background: var(--accent);
+  opacity: 0.35;
+  border-radius: 2px;
+}
+
+.tl-item {
+  position: relative;
+  touch-action: manipulation;
+}
+
+.tl-item.dragging {
+  z-index: 2; /* the dragged event floats above the others */
+}
+
+.tl-item.dragging .tl-card {
+  box-shadow: 0 8px 24px rgba(25, 35, 55, 0.18);
+  border-color: var(--accent);
+}
+
+/* The small + between two events. */
+.tl-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tl-gap span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--accent);
+  background: var(--surface, #ffffff);
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+  opacity: 0.55;
+}
+
+.tl-gap:hover span,
+.tl-gap:focus-visible span {
+  opacity: 1;
+}
+
+/* The story time label ("Day 3"), shown where the time moves on. */
+.tl-time {
+  display: inline-block;
+  font-family: "Architects Daughter", cursive;
+  font-size: 15px;
+  color: var(--accent-strong);
+}
+
+.tl-time:empty {
+  display: none;
+}
+
+.tl-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-1);
+}
+
+/* Events the audience never sees get a dashed edge, like a note to yourself. */
+.tl-offscreen {
+  border-style: dashed;
+  background: #fbfbfe;
+}
+
+.tl-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.tl-offscreen .tl-dot {
+  background: var(--bg);
+  border: 2px solid var(--accent);
+}
+
+.tl-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: var(--space-1) 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tl-chip {
+  font-size: 11px;
+}
+
+/* Phone: the line runs down the left, events hang off its right. */
+.timeline-down {
+  padding-left: 36px;
+}
+
+.timeline-down::before {
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.timeline-down .tl-gap {
+  margin-left: -36px; /* the + sits on the line */
+  width: 35px;
+  height: 32px;
+}
+
+.timeline-down .tl-time {
+  margin-bottom: var(--space-1);
+}
+
+.timeline-down .tl-dot {
+  left: -26px;
+  top: calc(50% - 6px);
+}
+
+/* Desktop: the line runs across, events hang below it, and it scrolls sideways. */
+.timeline-scroll {
+  overflow-x: auto;
+  padding-bottom: var(--space-3);
+}
+
+.timeline-across {
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
+  padding-right: var(--space-5);
+}
+
+.timeline-across::before {
+  left: 0;
+  right: 0;
+  top: 39px;
+  height: 3px;
+}
+
+.timeline-across .tl-item {
+  display: grid;
+  grid-template-columns: 32px 240px;
+  grid-template-rows: 28px 24px auto;
+}
+
+.timeline-across .tl-gap {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.timeline-across .tl-time {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline-across .tl-card {
+  grid-column: 2;
+  grid-row: 3;
+  margin-top: var(--space-2);
+  min-height: 96px;
+  align-items: flex-start;
+}
+
+.timeline-across .tl-dot {
+  left: 20px;
+  top: -27px;
+}
