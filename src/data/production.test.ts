@@ -4,18 +4,16 @@ import { db, type Character, type Scene } from "./db.ts";
 import { createShot, moveShot, numberRuns, scenesFor, shotName, shotNumber } from "./production.ts";
 
 describe("shotNumber", () => {
-  it("numbers shots by scene, then letter", () => {
-    expect(shotNumber(0, 0)).toBe("1A");
-    expect(shotNumber(2, 1)).toBe("3B");
-    expect(shotNumber(0, 25)).toBe("1Z");
-    expect(shotNumber(0, 26)).toBe("1AA");
+  it("counts shots 1, 2, 3 within a scene", () => {
+    expect(shotNumber(0)).toBe("1");
+    expect(shotNumber(2)).toBe("3");
   });
 });
 
 describe("shotName", () => {
   it("uses your own name, or else the automatic number", () => {
-    expect(shotName({ label: "2" }, 0, 1)).toBe("2");
-    expect(shotName({ label: " " }, 0, 1)).toBe("1B");
+    expect(shotName({ label: "3B" }, 1)).toBe("3B");
+    expect(shotName({ label: " " }, 1)).toBe("2");
   });
 });
 

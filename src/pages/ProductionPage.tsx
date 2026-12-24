@@ -151,7 +151,7 @@ export default function ProductionPage() {
                   <ol className="prod-shots">
                     {list.map((shot, n) => (
                       <li key={shot.id} className={shot.done ? "prod-shot shot-done" : "prod-shot"}>
-                        <span className="shot-number">{shotName(shot, i, n)}</span>
+                        <span className="shot-number">{shotName(shot, n)}</span>
                         {shot.image ? (
                           <img className="prod-thumb" src={shot.image} alt="" />
                         ) : (
@@ -203,7 +203,7 @@ export default function ProductionPage() {
                         )}
                       </span>
                       <span className="small">
-                        <strong>{shotName(shot, i, n)}</strong> {SHOT_SIZE_NAMES[shot.size] ?? shot.size}
+                        <strong>{shotName(shot, n)}</strong> {SHOT_SIZE_NAMES[shot.size] ?? shot.size}
                       </span>
                       {shot.description ? <span className="small muted">{shot.description}</span> : null}
                     </Link>

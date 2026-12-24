@@ -109,7 +109,7 @@ export async function shotListPdf(data: ProductionData): Promise<Blob> {
     shots.forEach((shot, i) => {
       pdf.setFontSize(9);
       const cells = [
-        shotName(shot, si, i),
+        shotName(shot, i),
         shot.size,
         shot.angle,
         shot.movement,
@@ -165,10 +165,11 @@ export async function storyboardPdf(data: ProductionData): Promise<Blob> {
     pdf.rect(x, y, frameW, frameH);
     pdf.setFontSize(10);
     pdf.setFont("courier", "bold");
-    pdf.text(`${plain(shotName(shot, si, i))}  ${plain(shot.size)}`, x, y + frameH + 0.2);
+    pdf.text(`${plain(shotName(shot, i))}  ${plain(shot.size)}`, x, y + frameH + 0.2);
     pdf.setFont("courier", "normal");
     pdf.setFontSize(8);
-    pdf.text(plain(scene.title || "Untitled scene"), x + frameW, y + frameH + 0.2, { align: "right" });
+    // Shot numbers start again in each scene, so say which scene it is.
+    pdf.text(plain(`Scene ${si + 1}: ${scene.title || "Untitled"}`), x + frameW, y + frameH + 0.2, { align: "right" });
     const words = pdf.splitTextToSize(plain(shot.description), frameW) as string[];
     pdf.text(words.slice(0, 4), x, y + frameH + 0.38);
     slot += 1;

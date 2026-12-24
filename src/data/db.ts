@@ -285,13 +285,13 @@ export type RevisionNote = SyncedRecord & {
 };
 
 // One shot in a scene's shot list (phase 7, films). Shots are numbered by
-// their scene and their order in it: 1A, 1B, 2A... Each can have a
+// their order in the scene, 1, 2, 3..., unless you name them. Each can have a
 // storyboard frame, drawn on the sketch pad or a photo.
 export type Shot = SyncedRecord & {
   ideaId: string;
   sceneId: string;
   position: number; // order within the scene
-  label: string; // your own name for the shot, e.g. "2" or "3B" ("" = numbered for you: 1A, 1B...)
+  label: string; // your own name for the shot, e.g. "2" or "3B" ("" = numbered for you: 1, 2, 3...)
   size: string; // shot size: "WS" wide, "MS" medium, "CU" close-up... or your own word
   angle: string; // eye level, high, low, overhead...
   movement: string; // static, pan, dolly, handheld...

@@ -1,8 +1,8 @@
 // File: production.ts
 // The production pack (phase 7, films): what you need to take the story to
 // the shoot.
-//   - Shots: each scene's shot list, numbered 1A, 1B, 2A... (scene number,
-//     then a letter for each shot), with a storyboard frame per shot.
+//   - Shots: each scene's shot list, numbered 1, 2, 3... within the scene
+//     (or named however you like), with a storyboard frame per shot.
 //   - Props: things the story needs on set. Scenes list the ones they use.
 //   - Breakdowns: who, where and what each scene needs, and the same the
 //     other way round (which scenes each person, place and prop is in).
@@ -39,22 +39,16 @@ function fresh() {
   return { id: newId(), createdAt: time, updatedAt: time, deleted: 0 as const };
 }
 
-// A shot's number: its scene's number, then A, B, C... for its place in the
-// scene (after Z comes AA, AB...). Scene 3's second shot is "3B".
-export function shotNumber(sceneIndex: number, shotIndex: number): string {
-  let letters = "";
-  let n = shotIndex;
-  do {
-    letters = String.fromCharCode(65 + (n % 26)) + letters;
-    n = Math.floor(n / 26) - 1;
-  } while (n >= 0);
-  return `${sceneIndex + 1}${letters}`;
+// A shot's automatic number: its place in its scene's list, 1, 2, 3...
+// (Each scene starts again at 1; lists always show which scene they're in.)
+export function shotNumber(shotIndex: number): string {
+  return String(shotIndex + 1);
 }
 
 // What a shot is called: the name you gave it, or else its automatic number.
 // (Shots saved before names existed have no label at all.)
-export function shotName(shot: Pick<Shot, "label">, sceneIndex: number, shotIndex: number): string {
-  return shot.label?.trim() || shotNumber(sceneIndex, shotIndex);
+export function shotName(shot: Pick<Shot, "label">, shotIndex: number): string {
+  return shot.label?.trim() || shotNumber(shotIndex);
 }
 
 // ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 // File: SceneShots.tsx
 // A scene's shot list (films): the "Shots" tab of the scene page.
-// Each shot has a number (1A, 1B... from the scene's number and its place
-// in the list, or any name you type over it, like "2" or "3B"), a storyboard frame you draw or photograph, the shot size,
+// Each shot has a number (1, 2, 3... its place in the scene's list, or any
+// name you type over it, like "3B" or "Insert"), a storyboard frame you draw or photograph, the shot size,
 // angle, movement and lens, what we see, and who's in it. Drag the ⋮⋮
 // handle to reorder. Tick "Shot" on the day once it's done.
 
@@ -184,11 +184,9 @@ function ShotCard({
 
 export default function SceneShots({
   scene,
-  sceneIndex,
   cast,
 }: {
   scene: Scene;
-  sceneIndex: number; // its place in the telling order, for shot numbers
   cast: Character[]; // the scene's cast
 }) {
   const shots = useSceneShots(scene.id);
@@ -234,7 +232,7 @@ export default function SceneShots({
                 <ShotCard
                   key={shot.id}
                   shot={shot}
-                  number={shotNumber(sceneIndex, i)}
+                  number={shotNumber(i)}
                   cast={cast}
                   onFrame={() => setFraming(shot)}
                 />

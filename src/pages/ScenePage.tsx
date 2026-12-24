@@ -42,7 +42,6 @@ import {
   useLocations,
   useScene,
   useScenePictures,
-  useScenes,
   useThreads,
 } from "../data/scenes.ts";
 import { shrunkPhoto } from "../lib/images.ts";
@@ -66,7 +65,6 @@ export default function ScenePage() {
   const [sketching, setSketching] = useState<ScenePicture | "new" | null>(null);
   const [viewing, setViewing] = useState<string | null>(null); // picture shown large
   const [params, setParams] = useSearchParams();
-  const scenes = useScenes(ideaId); // for this scene's number (shot numbers start with it)
   const props = useProps(ideaId);
   const [newProp, setNewProp] = useState("");
   // Which tab is open: details, writing, or (films) the shot list.
@@ -82,7 +80,6 @@ export default function ScenePage() {
     !locations ||
     !threads ||
     pictures === undefined ||
-    !scenes ||
     !props
   ) {
     return null;
@@ -153,11 +150,7 @@ export default function ScenePage() {
       {writing ? (
         <SceneWriting idea={idea} scene={scene} heading={heading} cast={cast} pictures={pictures} />
       ) : tab === "shots" && film ? (
-        <SceneShots
-          scene={scene}
-          sceneIndex={scenes.findIndex((s) => s.id === scene.id)}
-          cast={cast.filter((c) => scene.characterIds.includes(c.id))}
-        />
+        <SceneShots scene={scene} cast={cast.filter((c) => scene.characterIds.includes(c.id))} />
       ) : (
         <>
           <div className="card stack">
