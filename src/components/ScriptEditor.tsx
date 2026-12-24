@@ -69,7 +69,19 @@ function matchCharacter(cast: Character[], text: string): Character | undefined 
   return name ? cast.find((c) => c.name.trim().toLowerCase() === name) : undefined;
 }
 
-export default function ScriptEditor({ script, scene, cast }: { script: Script; scene: Scene; cast: Character[] }) {
+export default function ScriptEditor({
+  script,
+  scene,
+  cast,
+  notedLineIds,
+  onNote,
+}: {
+  script: Script;
+  scene: Scene;
+  cast: Character[];
+  notedLineIds?: Set<string>; // lines with a revision note on them get a mark in the margin
+  onNote?: (line: ScriptLine) => void; // "Note" in the toolbar: write a revision note on this line
+}) {
   const [lines, setLines] = useState<ScriptLine[]>(script.lines.length ? script.lines : [newLine("action")]);
   const [active, setActive] = useState<string | null>(null); // the focused line's id
   const boxes = useRef(new Map<string, HTMLTextAreaElement>());
@@ -215,7 +227,10 @@ export default function ScriptEditor({ script, scene, cast }: { script: Script; 
     <div className="script-editor">
       <div className="script-page">
         {lines.map((line, at) => (
-          <div key={line.id} className={`sl sl-${line.type} ${line.id === active ? "active" : ""}`}>
+          <div
+            key={line.id}
+            className={`sl sl-${line.type} ${line.id === active ? "active" : ""} ${notedLineIds?.has(line.id) ? "has-note" : ""}`}
+          >
             <textarea
               ref={(box) => {
                 if (box) boxes.current.set(line.id, box);
@@ -304,6 +319,20 @@ export default function ScriptEditor({ script, scene, cast }: { script: Script; 
                 {short}
               </button>
             ))}
+            {onNote ? (
+              // A revision note on this line ("too on the nose")
+              <button
+                type="button"
+                className="segment script-note-button"
+                onMouseDown={keepFocus}
+                onClick={() => {
+                  flush(); // the line must be saved for the note to point at it
+                  onNote(current);
+                }}
+              >
+                ✎ Fix note
+              </button>
+            ) : null}
           </div>
         </div>
       ) : (
