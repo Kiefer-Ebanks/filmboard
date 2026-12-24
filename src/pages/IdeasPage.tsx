@@ -1,5 +1,7 @@
 // File: IdeasPage.tsx
-// The home screen: your slate of ideas as cards (format, stage, title, logline).
+// The home screen: your ideas as rows inside one white board (like the
+// original FilmBoard list). Each row shows the title, the logline underneath,
+// and the format and writing stage, with a purple arrow to open it.
 // Pinned ideas come first. Press and hold a card (or use its ⋯ button) for
 // Pin, Archive, Duplicate and Delete. Archived ideas hide behind a toggle.
 
@@ -31,10 +33,10 @@ function IdeaCard({ idea, onMenu }: { idea: Idea; onMenu: () => void }) {
   }
 
   return (
-    <li className="idea-card-wrap">
+    <li className="idea-row-wrap">
       <Link
         to={`/ideas/${idea.id}`}
-        className="card idea-card"
+        className="idea-row"
         onPointerDown={startPress}
         onPointerUp={endPress}
         onPointerLeave={endPress}
@@ -44,17 +46,25 @@ function IdeaCard({ idea, onMenu }: { idea: Idea; onMenu: () => void }) {
           if (longPressed.current) event.preventDefault(); // the hold opened the menu; don't open the idea
         }}
       >
-        <span className="chip">
-          {idea.pinned ? "📌 " : ""}
-          {FORMAT_LABELS[idea.format]} · {STAGE_LABELS[idea.stage]}
+        <span className="idea-row-text">
+          <strong className="idea-row-title">
+            {idea.pinned ? <span aria-label="Pinned">📌 </span> : null}
+            {idea.title}
+          </strong>
+          {idea.logline ? <span className="idea-row-logline">{idea.logline}</span> : null}
+          {/* Format and writing stage, e.g. "Short film · Roadmap" */}
+          <span className="idea-row-meta">
+            {FORMAT_LABELS[idea.format]} · {STAGE_LABELS[idea.stage]}
+          </span>
         </span>
-        <strong className="idea-card-title">{idea.title}</strong>
-        {idea.logline ? <span className="muted">{idea.logline}</span> : null}
+        <span className="idea-row-arrow" aria-hidden="true">
+          →
+        </span>
       </Link>
       {/* The same menu for mouse and keyboard users, who can't long-press */}
       <button
         type="button"
-        className="button icon-button idea-card-menu"
+        className="button icon-button idea-row-menu"
         aria-label={`Options for ${idea.title}`}
         onClick={onMenu}
       >
@@ -109,7 +119,8 @@ export default function IdeasPage() {
           )}
         </div>
       ) : (
-        <ul className="idea-list">
+        // One white board; rows are separated by thin lines.
+        <ul className="card idea-board">
           {ideas.map((idea) => (
             <IdeaCard key={idea.id} idea={idea} onMenu={() => setMenuFor(idea)} />
           ))}
