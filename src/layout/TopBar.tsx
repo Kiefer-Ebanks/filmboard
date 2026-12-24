@@ -1,12 +1,13 @@
 // File: TopBar.tsx
 // The bar across the top of every signed-in screen.
 //
-// Phone: a back button (inside an idea), the title, and a settings button.
-// Desktop: the title on the left and the + New button on the right
+// Phone: a back button (inside an idea), the title, search and settings.
+// Desktop: the title on the left; search (Ctrl/Cmd-K) and + New on the right
 // (the sidebar already has the other links).
 
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon.tsx";
+import SearchButton from "../components/SearchPalette.tsx";
 import SyncBadge from "../components/SyncBadge.tsx";
 import { useIdea } from "../data/ideas.ts";
 import QuickAddButton from "./QuickAddButton.tsx";
@@ -18,8 +19,9 @@ export default function TopBar({ ideaId }: { ideaId?: string }) {
     <header className="top-bar">
       {ideaId ? (
         // Inside an idea: back to the list (phone only; desktop has the sidebar).
-        <Link to="/" className="button phone-only" aria-label="Back to ideas">
-          <Icon name="back" size={16} /> Ideas
+        // Just an arrow, to leave room for the idea's title.
+        <Link to="/" className="button icon-button phone-only" aria-label="Back to ideas">
+          <Icon name="back" />
         </Link>
       ) : null}
 
@@ -29,6 +31,7 @@ export default function TopBar({ ideaId }: { ideaId?: string }) {
       </Link>
 
       <div className="top-bar-actions">
+        <SearchButton />
         <SyncBadge />
         <Link to="/settings" className="button icon-button phone-only" aria-label="Settings">
           <Icon name="settings" />

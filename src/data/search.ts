@@ -60,7 +60,9 @@ export async function searchEverything(query: string, limit = 40): Promise<Searc
   // (ideaId null = a loose Inbox note, which is always kept).
   const add = (ideaId: string | null, result: Omit<SearchResult, "detail">, hit: string | null, fallback: string) => {
     if (hit === null || (ideaId !== null && !ideaTitle.has(ideaId))) return;
-    results.push({ ...result, detail: snippet(hit, words[0]) || fallback });
+    // Show the matching text, unless it's just the title again.
+    const detail = hit === result.title ? "" : snippet(hit, words[0]);
+    results.push({ ...result, detail: detail || fallback });
   };
 
   for (const idea of ideas) {
