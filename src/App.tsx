@@ -20,6 +20,8 @@ import DoodleBackground from "./components/DoodleBackground.tsx";
 import UpdateBanner from "./components/UpdateBanner.tsx";
 import AppShell from "./layout/AppShell.tsx";
 import { IDEA_SECTIONS } from "./layout/sections.ts";
+import CastPage from "./pages/CastPage.tsx";
+import CharacterPage from "./pages/CharacterPage.tsx";
 import ComingSoonPage from "./pages/ComingSoonPage.tsx";
 import IdeaOverviewPage from "./pages/IdeaOverviewPage.tsx";
 import IdeasPage from "./pages/IdeasPage.tsx";
@@ -67,6 +69,12 @@ export default function App() {
                   <Route key="timeline" path="timeline" element={<TimelinePage />} />
                 ) : s.path === "mood" ? (
                   <Route key="mood" path="mood" element={<MoodBoardPage />} />
+                ) : s.path === "cast" ? (
+                  // The cast has a list, a profile per character, and two more views.
+                  <Route key="cast" path="cast">
+                    <Route index element={<CastPage />} />
+                    <Route path="c/:characterId" element={<CharacterPage />} />
+                  </Route>
                 ) : (
                   <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />
                 ),
