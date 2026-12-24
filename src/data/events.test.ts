@@ -48,6 +48,24 @@ describe("timeline events", () => {
     expect((await db.events.get(b.id))!.position).toBe(2);
   });
 
+  it("alternates new events above and below the line, unless a side is picked", async () => {
+    const idea = await createIdea({ title: "T" });
+    await addEvent(idea.id, { title: "A" });
+    await addEvent(idea.id, { title: "B" });
+    await addEvent(idea.id, { title: "C", side: "below" });
+    expect((await eventsOf(idea.id)).map((event) => event.side)).toEqual(["above", "below", "below"]);
+  });
+
+  it("can move an event to the other side of the line without changing its order", async () => {
+    const idea = await createIdea({ title: "T" });
+    await addEvent(idea.id, { title: "A" });
+    const b = await addEvent(idea.id, { title: "B" });
+    await moveEvent(idea.id, b.id, 1, "above");
+    const events = await eventsOf(idea.id);
+    expect(events.map((event) => event.title)).toEqual(["A", "B"]);
+    expect(events[1]).toMatchObject({ side: "above", position: b.position });
+  });
+
   it("groups neighbouring events that share a time label", async () => {
     const idea = await createIdea({ title: "T" });
     await addEvent(idea.id, { title: "Backstory", storyTime: "Ten years earlier" });

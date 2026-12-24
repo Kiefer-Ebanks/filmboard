@@ -8,7 +8,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { positionBetween } from "./beats.ts";
-import { db, type StoryEvent } from "./db.ts";
+import { db, type EventSide, type StoryEvent } from "./db.ts";
 import { deleteRecord, newId, now, saveRecord, updateRecord } from "./records.ts";
 
 // All live (not deleted) events of an idea, in story order.
@@ -27,7 +27,7 @@ export function useEvents(ideaId: string | undefined): StoryEvent[] | undefined 
 // (0 = the very start). This is how "tap a gap to add" works.
 export async function addEvent(
   ideaId: string,
-  input: { title: string; summary?: string; storyTime?: string; atIndex?: number },
+  input: { title: string; summary?: string; storyTime?: string; atIndex?: number; side?: EventSide },
 ): Promise<StoryEvent> {
   const events = await eventsOf(ideaId);
   const index = input.atIndex ?? events.length;
@@ -47,6 +47,9 @@ export async function addEvent(
     // usually the same day or period. You can change it afterwards.
     storyTime: input.storyTime ?? before?.storyTime ?? "",
     offscreen: 0,
+    // Unless you picked a side, go opposite the event before, so cards
+    // alternate above and below the line and take less room.
+    side: input.side ?? (before?.side === "above" ? "below" : "above"),
   });
 }
 
@@ -58,12 +61,21 @@ export function deleteEvent(id: string) {
   return deleteRecord("events", id);
 }
 
-// Move an event to sit at index `toIndex` of the timeline (after a drag).
-export async function moveEvent(ideaId: string, eventId: string, toIndex: number): Promise<void> {
-  const others = (await eventsOf(ideaId)).filter((event) => event.id !== eventId);
+// Move an event to sit at index `toIndex` of the timeline (after a drag),
+// and optionally to the other side of the line.
+export async function moveEvent(ideaId: string, eventId: string, toIndex: number, side?: EventSide): Promise<void> {
+  const all = await eventsOf(ideaId);
+  const others = all.filter((event) => event.id !== eventId);
   const before = others[toIndex - 1];
   const after = others[toIndex];
-  await updateEvent(eventId, { position: positionBetween(before?.position, after?.position) });
+  const moving = all.find((event) => event.id === eventId);
+  if (!moving) return;
+  // Dropped back where it was: keep its position number, so nothing needs to sync.
+  const sameSpot = all.indexOf(moving) === toIndex;
+  await updateEvent(eventId, {
+    position: sameSpot ? moving.position : positionBetween(before?.position, after?.position),
+    side: side ?? moving.side,
+  });
 }
 
 // Group events that share a time label and sit next to each other, so the

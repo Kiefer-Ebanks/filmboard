@@ -79,7 +79,12 @@ export type StoryEvent = SyncedRecord & {
   summary: string;
   storyTime: string; // a free label for when it happens: "Day 3", "Ten years earlier", "1994"
   offscreen: 0 | 1; // 1 = it happens but the audience never sees it (backstory)
+  side: EventSide; // which side of the line its card sits on (desktop timeline)
 };
+
+// Above or below the timeline's line. Cards on opposite sides can overlap
+// sideways, so a busy timeline takes less room.
+export type EventSide = "above" | "below";
 
 // An idea's mood board: one Excalidraw canvas per idea. Its id is the idea's
 // id, so two devices that both start a board offline end up with the same
@@ -183,6 +188,22 @@ class FilmBoardDB extends Dexie {
       moodboards: "id, ideaId, updatedAt",
       moodboard_files: "id, ideaId, updatedAt",
     });
+
+    // Schema version 5: events remember which side of the line they sit on.
+    // Events saved before alternate, so an existing timeline spreads out.
+    this.version(5)
+      .stores({})
+      .upgrade(async (tx) => {
+        const events = await tx.table("events").toArray();
+        const byIdea = new Map<string, { id: string; position: number; side?: string }[]>();
+        for (const event of events) byIdea.set(event.ideaId, [...(byIdea.get(event.ideaId) ?? []), event]);
+        for (const list of byIdea.values()) {
+          list.sort((a, b) => a.position - b.position);
+          for (const [index, event] of list.entries()) {
+            if (!event.side) await tx.table("events").update(event.id, { side: index % 2 ? "below" : "above" });
+          }
+        }
+      });
   }
 }
 
