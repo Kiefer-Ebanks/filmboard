@@ -222,7 +222,10 @@ export async function breakdownPdf(data: ProductionData, rows: SceneBreakdown[])
     need(3);
     write(heading, 0, true);
     for (const item of items)
-      write(`${item.name}: ${item.numbers.length ? `scenes ${numberRuns(item.numbers)}` : "none"}`, 0.3);
+      write(
+        `${item.name}: ${item.numbers.length ? `${item.numbers.length === 1 ? "scene" : "scenes"} ${numberRuns(item.numbers)}` : "none"}`,
+        0.3,
+      );
   };
   section(
     "CAST BY SCENE",

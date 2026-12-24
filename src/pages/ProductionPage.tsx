@@ -131,7 +131,7 @@ export default function ProductionPage() {
             <p className="small muted">
               {shots.length} {shots.length === 1 ? "shot" : "shots"} in{" "}
               {scenes.filter((s) => sceneShots(s.id).length).length} of {scenes.length} scenes ·{" "}
-              {shots.filter((shot) => shot.done).length} shot on the day
+              {shots.filter((shot) => shot.done).length} filmed
             </p>
             <div className="button-row">{pdfButton("shots")}</div>
           </div>
@@ -307,7 +307,11 @@ export default function ProductionPage() {
                 />
               </div>
               <div className="prop-side small">
-                <span className="muted">{numbers.length ? `Scenes ${numberRuns(numbers)}` : "In no scenes yet"}</span>
+                <span className="muted">
+                  {numbers.length
+                    ? `${numbers.length === 1 ? "Scene" : "Scenes"} ${numberRuns(numbers)}`
+                    : "In no scenes yet"}
+                </span>
                 <button type="button" className="link-button shot-delete" onClick={() => deleteProp(prop.id)}>
                   Delete
                 </button>

@@ -299,7 +299,7 @@ export type Shot = SyncedRecord & {
   characterIds: string[]; // who's in the shot
   image: string; // the storyboard frame, "data:image/jpeg;base64,..." ("" = none yet)
   strokes: unknown[]; // the frame's sketch strokes, to keep drawing on (empty for a photo)
-  done: 0 | 1; // 1 = shot on the day
+  done: 0 | 1; // 1 = filmed
 };
 
 // A prop the story needs (phase 7): a thing someone uses or that matters

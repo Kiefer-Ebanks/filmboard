@@ -198,7 +198,7 @@ export default function SceneShots({
         <h2 className="writing-title">{scene.title || "Untitled scene"}</h2>
         <span className="muted small">
           {shots.length} {shots.length === 1 ? "shot" : "shots"}
-          {shots.length > 0 ? ` · ${shots.filter((shot) => shot.done).length} shot on the day` : ""}
+          {shots.length > 0 ? ` · ${shots.filter((shot) => shot.done).length} filmed` : ""}
         </span>
       </div>
 
