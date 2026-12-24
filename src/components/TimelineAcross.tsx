@@ -28,11 +28,12 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { useRef, useState, type MouseEvent } from "react";
-import type { EventSide, StoryEvent } from "../data/db.ts";
+import type { Character, EventSide, StoryEvent } from "../data/db.ts";
+import { EventFaces } from "./EventCast.tsx";
 
 // Sizes in pixels.
 const CARD_WIDTH = 220;
-const CARD_HEIGHT = 132; // the most a card grows to; longer details are cut off
+const CARD_HEIGHT = 150; // the most a card grows to; longer details are cut off
 const DOT_OFFSET = 22; // how far from a card's left edge its dot sits
 const MIN_STEP = 64; // the least room between two neighbouring dots
 const SAME_SIDE_GAP = 14; // the least room between two cards on the same side
@@ -72,7 +73,19 @@ function indexAt(x: number, dotXs: number[]): number {
 // ---------------------------------------------------------------------------
 const DOT_PREFIX = "dot:";
 
-function Card({ event, x, showTime, onOpen }: { event: StoryEvent; x: number; showTime: boolean; onOpen: () => void }) {
+function Card({
+  event,
+  x,
+  showTime,
+  faces,
+  onOpen,
+}: {
+  event: StoryEvent;
+  x: number;
+  showTime: boolean;
+  faces: Character[];
+  onOpen: () => void;
+}) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: event.id });
   const dot = useDraggable({ id: DOT_PREFIX + event.id });
   const above = event.side === "above";
@@ -124,6 +137,7 @@ function Card({ event, x, showTime, onOpen }: { event: StoryEvent; x: number; sh
         <strong>{event.title || "Untitled event"}</strong>
         {event.summary ? <span className="ta-summary">{event.summary}</span> : null}
         {event.offscreen ? <span className="chip tl-chip">Off screen</span> : null}
+        <EventFaces cast={faces} />
       </button>
     </>
   );
@@ -132,12 +146,15 @@ function Card({ event, x, showTime, onOpen }: { event: StoryEvent; x: number; sh
 export default function TimelineAcross({
   events,
   showTime,
+  facesOf,
   onOpen,
   onAdd,
   onMove,
 }: {
   events: StoryEvent[];
   showTime: boolean[];
+  facesOf: Map<string, Character[]>; // who's in each event
+
   onOpen: (eventId: string) => void;
   onAdd: (atIndex: number, side: EventSide) => void;
   onMove: (eventId: string, toIndex: number, side: EventSide) => void;
@@ -233,6 +250,7 @@ export default function TimelineAcross({
               event={event}
               x={xs[index]}
               showTime={showTime[index]}
+              faces={facesOf.get(event.id) ?? []}
               onOpen={() => {
                 if (!justDragged.current) onOpen(event.id);
               }}

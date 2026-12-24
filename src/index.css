@@ -1388,3 +1388,586 @@ select.input {
   align-items: center;
   justify-content: center;
 }
+
+/* ---- Cast ---- */
+
+/* People | Arcs | Relationships switch */
+.cast-nav .segment {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.cast-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.cast-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 100%;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.cast-card:hover {
+  border-color: var(--accent);
+}
+
+.cast-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cast-role {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* A portrait: a circle with the character's colour around it. */
+.portrait {
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 3px solid;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.portrait-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.portrait-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.character-head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.character-head-fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.back-link {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+/* Colour choices (character colours, pen colours). */
+.swatch-row,
+.sketch-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.swatch.selected {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.character-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.character-events li + li {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+
+.emotion-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.emotion-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+/* An unset feeling shows a faded slider until you move it. */
+.emotion-unset {
+  opacity: 0.4;
+}
+
+.small-button {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+/* The portrait sketch pad: a square that fits the sheet. */
+.sketch-pad {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1;
+  align-self: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  touch-action: none; /* the finger draws instead of scrolling the page */
+  cursor: crosshair;
+}
+
+.sketch-eraser.selected {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.sketch-undo {
+  flex: 1;
+  font-size: 17px;
+}
+
+.portrait-photo {
+  cursor: pointer;
+}
+
+/* Who's in an event: tap chips in the editor, tiny portraits on the card. */
+.cast-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cast-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3) 0 var(--space-1);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.cast-chip.selected {
+  opacity: 1;
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+
+.event-faces {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.event-faces .portrait {
+  border-width: 2px;
+  font-size: 9px !important;
+}
+
+/* ---- Character arc timeline ---- */
+
+.arc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.arc-zoom {
+  margin-left: auto;
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.arc-zoom .button {
+  width: var(--tap);
+  padding: 0;
+  font-size: 20px;
+}
+
+/* Names on the left, then the board, which scrolls sideways. */
+.arc-wrap {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+
+.arc-names {
+  position: relative;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+}
+
+.arc-scroll {
+  flex: 1;
+  overflow-x: auto;
+}
+
+.arc-board {
+  position: relative;
+}
+
+.arc-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.arc-guide {
+  stroke: var(--border);
+  stroke-dasharray: 3 5;
+}
+
+.arc-lane-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-2);
+  font-weight: 700;
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.arc-lane-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-time,
+.arc-event-name,
+.arc-note {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-time {
+  top: 6px;
+}
+
+.arc-event-name {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.arc-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* A dot: a 36px tap area around the visible dot. */
+.arc-dot {
+  position: absolute;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.arc-dot span {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--surface);
+  transition: transform 0.1s;
+}
+
+.arc-dot:hover span,
+.arc-dot.dragging span {
+  transform: scale(1.3);
+}
+
+.arc-dot.dragging {
+  z-index: 5;
+  cursor: grabbing;
+}
+
+/* The label right beside a focused dot. */
+.arc-focus-label {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 240px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 18px rgba(25, 35, 55, 0.14);
+}
+
+.arc-focus-label .button {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+}
+
+.arc-person {
+  border-left: 4px solid currentColor;
+}
+
+/* ---- Relationship board ---- */
+
+.rel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rel-scroll {
+  overflow: auto;
+  padding: 0;
+  max-height: calc(100dvh - 240px);
+}
+
+.rel-board {
+  position: relative;
+  touch-action: pan-x pan-y; /* one finger scrolls; two fingers are our pinch */
+}
+
+/* The board is drawn at full size, then scaled to the zoom. */
+.rel-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.rel-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.rel-line {
+  cursor: pointer;
+}
+
+.rel-line:hover line + line {
+  filter: brightness(1.15);
+}
+
+.rel-tag {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 1px 8px;
+  background: var(--surface);
+  border: 1.5px solid;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rel-tag.changed {
+  background: var(--accent-soft, #ececfb);
+}
+
+.rel-face {
+  position: absolute;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: grab;
+  touch-action: none; /* a finger on a portrait drags it, it doesn't scroll */
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rel-face .portrait {
+  box-shadow: 0 0 0 4px var(--surface);
+  border-radius: 50%;
+}
+
+.rel-face.dragging {
+  cursor: grabbing;
+  z-index: 3;
+}
+
+.rel-hint {
+  flex: 1;
+  margin: 0;
+}
+
+.rel-face.picked .portrait {
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--accent);
+}
+
+/* People in the event the story slider is on */
+.rel-face.in-event .portrait {
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--ring);
+}
+
+.rel-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-left: 4px solid var(--accent);
+}
+
+.rel-slider input[type="range"] {
+  width: 100%;
+}
+
+.rel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rel-shared {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.rel-change {
+  border-left: 4px solid var(--accent);
+}
+
+.rel-label {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.rel-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rel-pick .input {
+  flex: 1;
+}
+
+.rel-slider input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* ---- Search everything (components/SearchPalette.tsx) ---- */
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60dvh;
+  overflow-y: auto;
+}
+
+.search-results li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.search-results li.active {
+  background: var(--accent-soft);
+}
+
+.search-kind {
+  flex-shrink: 0;
+  width: 78px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+
+.search-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.search-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-idea {
+  flex-shrink: 0;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* After the first tap: say clearly what to do next. */
+.rel-hint-picked {
+  font-weight: 700;
+  color: var(--accent-strong);
+}

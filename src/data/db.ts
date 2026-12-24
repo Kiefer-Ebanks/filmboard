@@ -105,6 +105,60 @@ export type MoodBoardFile = SyncedRecord & {
   dataUrl: string; // the picture itself, as "data:image/jpeg;base64,..."
 };
 
+// One person in the story (phase 3, the cast).
+export type Character = SyncedRecord & {
+  ideaId: string;
+  position: number; // order in the cast list (same scheme as beats)
+  name: string;
+  role: string; // protagonist, antagonist, mentor... or your own word
+  color: string; // their colour on the arc timeline and relationship board, e.g. "#5b5bd6"
+  description: string;
+  // The profile fields writers lean on most.
+  want: string; // what they're after
+  need: string; // what they actually need (often what they don't know they need)
+  flaw: string; // flaw or wound
+  secret: string;
+  voice: string; // how they talk
+  arcStart: string; // who they are at the start, in a line
+  arcEnd: string; // who they are by the end
+  // Their portrait: a small picture ("data:image/..."), drawn or a photo.
+  // If drawn, portraitStrokes keeps the strokes so the drawing stays editable.
+  portrait: string;
+  portraitStrokes: unknown[];
+  // Where their portrait sits on the relationship board (null = not placed yet).
+  boardX: number | null;
+  boardY: number | null;
+};
+
+// A character taking part in a timeline event. An event with two or more
+// participants is an interaction between them on the arc timeline.
+export type EventParticipant = SyncedRecord & {
+  ideaId: string;
+  eventId: string;
+  characterId: string;
+  arcNote: string; // how this moment changes them, e.g. "trusts her", "breaks"
+  emotion: number | null; // optional, -5 (lowest) to 5 (highest); draws the arc's rise and fall
+};
+
+// A line between two characters on the relationship board.
+export type Relationship = SyncedRecord & {
+  ideaId: string;
+  fromId: string; // character ids; the order doesn't matter
+  toId: string;
+  type: string; // family, love, friends, allies, rivals, enemies, mentor, secret, or your own
+  note: string; // one line, e.g. "sisters who haven't spoken in years"
+};
+
+// A turning point in a relationship, pinned to a timeline event:
+// from that event on, the relationship has a new type (and note).
+export type RelationshipChange = SyncedRecord & {
+  ideaId: string;
+  relationshipId: string;
+  eventId: string;
+  type: string;
+  note: string;
+};
+
 // One waiting change in the outbox. When you edit something we save the record
 // AND add an entry here. Sync sends everything in the outbox to the cloud, then
 // clears it. If you're offline the entries simply wait.
@@ -122,7 +176,18 @@ export type MetaEntry = { key: string; value: string };
 // get added here in later phases. Order matters: a beat points at its idea, so
 // ideas must reach the cloud before beats, and beats before notes. Events and
 // mood boards only point at ideas. (Table names are the database's names.)
-export const SYNCED_TABLES = ["ideas", "beats", "notes", "events", "moodboards", "moodboard_files"] as const;
+export const SYNCED_TABLES = [
+  "ideas",
+  "beats",
+  "notes",
+  "events",
+  "moodboards",
+  "moodboard_files",
+  "characters",
+  "event_participants", // after events and characters, which they point at
+  "relationships",
+  "relationship_changes",
+] as const;
 export type SyncedTableName = (typeof SYNCED_TABLES)[number];
 
 // The database class: lists the tables and their indexes.
@@ -133,6 +198,10 @@ class FilmBoardDB extends Dexie {
   events!: EntityTable<StoryEvent, "id">;
   moodboards!: EntityTable<MoodBoard, "id">;
   moodboard_files!: EntityTable<MoodBoardFile, "id">;
+  characters!: EntityTable<Character, "id">;
+  event_participants!: EntityTable<EventParticipant, "id">;
+  relationships!: EntityTable<Relationship, "id">;
+  relationship_changes!: EntityTable<RelationshipChange, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
 
@@ -204,6 +273,14 @@ class FilmBoardDB extends Dexie {
           }
         }
       });
+
+    // Schema version 6 (phase 3): the cast, who's in each event, and relationships.
+    this.version(6).stores({
+      characters: "id, ideaId, updatedAt",
+      event_participants: "id, ideaId, eventId, characterId, updatedAt",
+      relationships: "id, ideaId, updatedAt",
+      relationship_changes: "id, ideaId, relationshipId, updatedAt",
+    });
   }
 }
 
