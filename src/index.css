@@ -1758,3 +1758,155 @@ select.input {
 .arc-person {
   border-left: 4px solid currentColor;
 }
+
+/* ---- Relationship board ---- */
+
+.rel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rel-scroll {
+  overflow: auto;
+  padding: 0;
+  max-height: calc(100dvh - 240px);
+}
+
+.rel-board {
+  position: relative;
+  touch-action: pan-x pan-y; /* one finger scrolls; two fingers are our pinch */
+}
+
+/* The board is drawn at full size, then scaled to the zoom. */
+.rel-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.rel-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.rel-line {
+  cursor: pointer;
+}
+
+.rel-line:hover line + line {
+  filter: brightness(1.15);
+}
+
+.rel-tag {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 1px 8px;
+  background: var(--surface);
+  border: 1.5px solid;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rel-tag.changed {
+  background: var(--accent-soft, #ececfb);
+}
+
+.rel-face {
+  position: absolute;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: grab;
+  touch-action: none; /* a finger on a portrait drags it, it doesn't scroll */
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rel-face .portrait {
+  box-shadow: 0 0 0 4px var(--surface);
+  border-radius: 50%;
+}
+
+.rel-face.dragging {
+  cursor: grabbing;
+  z-index: 3;
+}
+
+.rel-board.drawing .rel-face {
+  cursor: crosshair;
+}
+
+.rel-face.picked .portrait {
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--accent);
+}
+
+/* People in the event the story slider is on */
+.rel-face.in-event .portrait {
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--ring);
+}
+
+.rel-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-left: 4px solid var(--accent);
+}
+
+.rel-slider input[type="range"] {
+  width: 100%;
+}
+
+.rel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rel-shared {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.rel-change {
+  border-left: 4px solid var(--accent);
+}
+
+.rel-label {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.rel-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rel-pick .input {
+  flex: 1;
+}
+
+.rel-slider input[type="range"] {
+  accent-color: var(--accent);
+}

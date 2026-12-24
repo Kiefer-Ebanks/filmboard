@@ -31,6 +31,7 @@ import LoginPage from "./pages/LoginPage.tsx";
 import MoodBoardPage from "./pages/MoodBoardPage.tsx";
 import NewIdeaPage from "./pages/NewIdeaPage.tsx";
 import NewNotePage from "./pages/NewNotePage.tsx";
+import RelationshipsPage from "./pages/RelationshipsPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
 import RoadmapPage from "./pages/RoadmapPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
@@ -76,6 +77,7 @@ export default function App() {
                     <Route index element={<CastPage />} />
                     <Route path="c/:characterId" element={<CharacterPage />} />
                     <Route path="arcs" element={<ArcsPage />} />
+                    <Route path="relationships" element={<RelationshipsPage />} />
                   </Route>
                 ) : (
                   <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />
