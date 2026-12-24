@@ -13,9 +13,10 @@ import type { RemoteStore } from "./sync.ts";
 // How many rows to send or fetch per request (keeps each request small).
 const PAGE_SIZE = 500;
 
-// Pictures can be a megabyte or more each, so their tables move a few at a time.
+// Pictures can be a megabyte or more each, so their tables (and shots, which
+// carry storyboard frames) move a few at a time.
 function pageSize(table: SyncedTableName): number {
-  return table === "moodboard_files" || table === "scene_pictures" ? 10 : PAGE_SIZE;
+  return table === "moodboard_files" || table === "scene_pictures" || table === "shots" ? 10 : PAGE_SIZE;
 }
 
 // When pulling, look back this far before the last sync time. Two saves that

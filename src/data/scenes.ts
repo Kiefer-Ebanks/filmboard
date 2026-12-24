@@ -88,6 +88,7 @@ export async function createScene(
     eventIds: input.eventIds ?? [],
     threadIds: [],
     scriptId: null,
+    propIds: [],
   });
 }
 
@@ -100,7 +101,7 @@ export function updateScene(id: string, changes: Partial<Omit<Scene, "id" | "cre
 // each count, instead of the second working from the list before the first.
 export async function toggleSceneLink(
   sceneId: string,
-  list: "characterIds" | "eventIds" | "threadIds",
+  list: "characterIds" | "eventIds" | "threadIds" | "propIds",
   id: string,
 ): Promise<void> {
   await db.transaction("rw", [db.scenes, db.outbox], async () => {
@@ -113,7 +114,7 @@ export async function toggleSceneLink(
 // character who speaks in the script but wasn't in the scene yet).
 export async function addSceneLink(
   sceneId: string,
-  list: "characterIds" | "eventIds" | "threadIds",
+  list: "characterIds" | "eventIds" | "threadIds" | "propIds",
   id: string,
 ): Promise<void> {
   await db.transaction("rw", [db.scenes, db.outbox], async () => {
