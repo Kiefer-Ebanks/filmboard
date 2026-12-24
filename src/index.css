@@ -1844,8 +1844,9 @@ select.input {
   z-index: 3;
 }
 
-.rel-board.drawing .rel-face {
-  cursor: crosshair;
+.rel-hint {
+  flex: 1;
+  margin: 0;
 }
 
 .rel-face.picked .portrait {
@@ -1963,4 +1964,10 @@ select.input {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* After the first tap: say clearly what to do next. */
+.rel-hint-picked {
+  font-weight: 700;
+  color: var(--accent-strong);
 }

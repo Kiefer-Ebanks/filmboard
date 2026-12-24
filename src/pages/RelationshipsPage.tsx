@@ -3,8 +3,8 @@
 // between the ones who have a relationship.
 //
 //   - Drag a portrait to move it (where you put it is saved).
-//   - Tap "Draw a line", then drag from one portrait to another (or tap one,
-//     then the other) to make a relationship. Tap a line to set its type
+//   - Tap one portrait, then another, to draw a line between them (a
+//     relationship). Tap a line to set its type
 //     and note, see the events the two share, and pin changes to events.
 //   - Each type is drawn its own way: family thick green, enemies thick red,
 //     secret dashed grey, and so on (see RELATIONSHIP_TYPES).
@@ -237,9 +237,7 @@ export default function RelationshipsPage() {
   const isDesktop = useIsDesktop();
 
   const [showBoard, setShowBoard] = useState(false); // phone: list or board
-  const [drawing, setDrawing] = useState(false); // "Draw a line" mode
-  const [from, setFrom] = useState<string | null>(null); // where a new line starts
-  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null); // the line being drawn
+  const [from, setFrom] = useState<string | null>(null); // the first person tapped, for a new line
   const [dragging, setDragging] = useState<{ id: string; x: number; y: number } | null>(null);
   const [atIndex, setAtIndex] = useState<number | null>(null); // story slider (null = the end)
   const [open, setOpen] = useState<string | null>(null); // the line in the sheet
@@ -288,66 +286,51 @@ export default function RelationshipsPage() {
     return { x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom };
   }
 
-  // Which portrait (if any) is under a screen point.
-  function faceAt(clientX: number, clientY: number): string | null {
-    const element = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("[data-character]");
-    return element?.dataset.character ?? null;
-  }
-
   async function connect(a: string, b: string) {
     if (a === b) return;
     const line = await createRelationship(idea!.id, a, b);
     setOpen(line.id);
   }
 
-  // --- Pointer handling on a portrait: drag to move, or draw a line ---
+  // --- A portrait: drag it to move it, tap it to start or finish a line ---
   function faceDown(e: ReactPointerEvent, character: Character) {
     if (touches.current.size > 0) return; // a second finger is a pinch
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    if (drawing) {
-      setFrom(character.id);
-      setPointer(boardPoint(e));
-    } else {
-      const spot = spots.get(character.id)!;
-      const start = boardPoint(e);
-      setDragging({ id: character.id, x: spot.x, y: spot.y });
-      dragOffset.current = { x: start.x - spot.x, y: start.y - spot.y, moved: false };
-    }
+    const spot = spots.get(character.id)!;
+    const start = boardPoint(e);
+    setDragging({ id: character.id, x: spot.x, y: spot.y });
+    dragOffset.current = { x: start.x - spot.x, y: start.y - spot.y, moved: false };
   }
 
   function faceMove(e: ReactPointerEvent) {
+    if (!dragging) return;
     const point = boardPoint(e);
-    if (drawing && from) setPointer(point);
-    else if (dragging) {
-      const x = Math.max(FACE / 2, Math.min(BOARD_W - FACE / 2, point.x - dragOffset.current.x));
-      const y = Math.max(FACE / 2, Math.min(BOARD_H - FACE / 2, point.y - dragOffset.current.y));
-      if (Math.abs(x - dragging.x) + Math.abs(y - dragging.y) > 1) dragOffset.current.moved = true;
-      setDragging({ ...dragging, x, y });
-    }
+    const x = Math.max(FACE / 2, Math.min(BOARD_W - FACE / 2, point.x - dragOffset.current.x));
+    const y = Math.max(FACE / 2, Math.min(BOARD_H - FACE / 2, point.y - dragOffset.current.y));
+    // Only count it as a drag once it has moved a few pixels, so a slightly
+    // shaky tap is still a tap.
+    if (Math.abs(x - dragging.x) + Math.abs(y - dragging.y) > 4) dragOffset.current.moved = true;
+    if (dragOffset.current.moved) setDragging({ ...dragging, x, y });
   }
 
-  function faceUp(e: ReactPointerEvent, character: Character) {
-    if (drawing && from) {
-      const target = faceAt(e.clientX, e.clientY);
-      setPointer(null);
-      if (target && target !== from) {
-        connect(from, target);
-        setFrom(null);
-      } else if (target !== from) {
-        setFrom(null); // let go on empty board: cancel
-      }
-      // let go on the same face: it stays picked, tap another to connect
-    } else if (dragging) {
-      if (dragOffset.current.moved) updateCharacter(character.id, { boardX: dragging.x, boardY: dragging.y });
-      setDragging(null);
+  function faceUp(character: Character) {
+    if (dragging && dragOffset.current.moved) {
+      updateCharacter(character.id, { boardX: dragging.x, boardY: dragging.y });
     }
+    setDragging(null);
   }
 
-  // Tap-tap fallback in draw mode: tap one face, then another.
+  // A tap (not a drag): the first tap picks someone, a tap on someone else
+  // draws the line and opens it, a second tap on the same person un-picks.
   function faceClick(character: Character) {
-    if (!drawing || pointer) return;
-    if (from && from !== character.id) {
+    if (dragOffset.current.moved) {
+      dragOffset.current.moved = false; // that was the end of a drag
+      return;
+    }
+    if (from === null) setFrom(character.id);
+    else if (from === character.id) setFrom(null);
+    else {
       connect(from, character.id);
       setFrom(null);
     }
@@ -379,17 +362,11 @@ export default function RelationshipsPage() {
   const board = (
     <>
       <div className="rel-toolbar">
-        <button
-          type="button"
-          className={`button ${drawing ? "button-primary" : ""}`}
-          aria-pressed={drawing}
-          onClick={() => {
-            setDrawing(!drawing);
-            setFrom(null);
-          }}
-        >
-          {drawing ? "Done drawing" : "Draw a line"}
-        </button>
+        <p className={`small rel-hint ${from ? "rel-hint-picked" : "muted"}`}>
+          {from
+            ? `Now tap the person ${nameOf(from)} has a relationship with (or tap ${nameOf(from)} again to cancel).`
+            : "Tap two people to draw a line between them. Drag a portrait to move it."}
+        </p>
         <span className="arc-zoom">
           <button
             type="button"
@@ -409,23 +386,20 @@ export default function RelationshipsPage() {
           </button>
         </span>
       </div>
-      {drawing ? (
-        <p className="muted small">
-          {from
-            ? `Now drag or tap to the person ${nameOf(from)} has a relationship with.`
-            : "Drag from one portrait to another, or tap one and then the other."}
-        </p>
-      ) : null}
 
       <div className="card rel-scroll">
         <div
           ref={boardRef}
-          className={`rel-board ${drawing ? "drawing" : ""}`}
+          className="rel-board"
           style={{ width: BOARD_W * zoom, height: BOARD_H * zoom }}
           onPointerDown={boardDown}
           onPointerMove={boardMove}
           onPointerUp={boardUp}
           onPointerCancel={boardUp}
+          onClick={(e) => {
+            // A tap on empty board un-picks the first person of a new line.
+            if (!(e.target as HTMLElement).closest(".rel-face, .rel-line")) setFrom(null);
+          }}
         >
           <div className="rel-inner" style={{ width: BOARD_W, height: BOARD_H, transform: `scale(${zoom})` }}>
             <svg width={BOARD_W} height={BOARD_H} className="rel-lines">
@@ -470,18 +444,6 @@ export default function RelationshipsPage() {
                   </g>
                 );
               })}
-              {/* The line being drawn */}
-              {from && pointer && spots.get(from) ? (
-                <line
-                  x1={spots.get(from)!.x}
-                  y1={spots.get(from)!.y}
-                  x2={pointer.x}
-                  y2={pointer.y}
-                  stroke="#5b5bd6"
-                  strokeWidth={3}
-                  strokeDasharray="4 6"
-                />
-              ) : null}
             </svg>
 
             {cast.map((character) => {
@@ -495,9 +457,10 @@ export default function RelationshipsPage() {
                   style={{ left: spot.x - FACE / 2, top: spot.y - FACE / 2, ["--ring" as string]: character.color }}
                   onPointerDown={(e) => faceDown(e, character)}
                   onPointerMove={faceMove}
-                  onPointerUp={(e) => faceUp(e, character)}
+                  onPointerUp={() => faceUp(character)}
                   onClick={() => faceClick(character)}
-                  aria-label={drawing ? `Draw a line from or to ${character.name}` : `${character.name}. Drag to move.`}
+                  aria-pressed={from === character.id}
+                  aria-label={`${character.name}. Tap to draw a line to or from them, drag to move.`}
                 >
                   <Portrait character={character} size={FACE} />
                   <span style={{ color: character.color }}>{character.name}</span>
@@ -511,8 +474,16 @@ export default function RelationshipsPage() {
   );
 
   // The story slider: the board as it was at each event.
+  // With no events yet, say what the slider needs instead of hiding it.
   const slider =
-    events.length > 0 && lines.length > 0 ? (
+    events.length === 0 ? (
+      <div className="card rel-slider">
+        <p className="muted small">
+          Story time slider: add events on the <Link to={`/ideas/${idea.id}/timeline`}>timeline</Link> to see how these
+          relationships change over the story.
+        </p>
+      </div>
+    ) : (
       <div className="card stack rel-slider">
         <label className="field">
           <span className="rel-label">
@@ -537,8 +508,9 @@ export default function RelationshipsPage() {
             }}
           />
         </label>
+        <p className="muted small">Slide to see the board as it was at each event on the timeline.</p>
       </div>
-    ) : null;
+    );
 
   // Phone list: each character, with their relationships under them.
   const list = (
