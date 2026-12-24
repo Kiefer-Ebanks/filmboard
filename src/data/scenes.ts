@@ -94,6 +94,20 @@ export function updateScene(id: string, changes: Partial<Omit<Scene, "id" | "cre
   return updateRecord<Scene>("scenes", id, changes);
 }
 
+// Add an id to one of a scene's lists, or take it out if it's there (a
+// chip tap). It reads the scene fresh inside the save, so two quick taps
+// each count, instead of the second working from the list before the first.
+export async function toggleSceneLink(
+  sceneId: string,
+  list: "characterIds" | "eventIds" | "threadIds",
+  id: string,
+): Promise<void> {
+  await db.transaction("rw", [db.scenes, db.outbox], async () => {
+    const scene = await db.scenes.get(sceneId);
+    if (scene) await updateScene(sceneId, { [list]: toggled(scene[list], id) });
+  });
+}
+
 // Remove a scene and its pictures.
 export async function deleteScene(id: string): Promise<void> {
   const pictures = await db.scene_pictures.where("sceneId").equals(id).toArray();

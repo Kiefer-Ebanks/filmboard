@@ -12,6 +12,7 @@ import {
   createThread,
   moveScene,
   sceneHeading,
+  updateScene,
   scenesOf,
   scenesPerBeat,
   storyVsTelling,
@@ -90,5 +91,14 @@ describe("scenes", () => {
     expect(copied.eventIds).toEqual([copiedEvent.id]);
     expect(copied.threadIds).toEqual([copiedThread.id]);
     expect(copied.id).not.toBe(scene.id);
+  });
+
+  it("keeps both of two quick changes to the same scene", async () => {
+    const idea = await createIdea({ title: "T" });
+    const scene = await createScene(idea.id, { title: "S" });
+    // Not awaited one by one: both start before either finishes, like two fast taps.
+    await Promise.all([updateScene(scene.id, { status: "drafted" }), updateScene(scene.id, { timeOfDay: "DAY" })]);
+    const [saved] = await scenesOf(idea.id);
+    expect([saved.status, saved.timeOfDay]).toEqual(["drafted", "DAY"]);
   });
 });
