@@ -25,7 +25,7 @@ function printable(lines: ScriptLine[]): ScriptLine[] {
 
 // The standard PDF fonts can't draw curly quotes or long dashes reliably,
 // so they're swapped for plain ones.
-function plain(text: string): string {
+export function plain(text: string): string {
   return text
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201c\u201d]/g, '"')
