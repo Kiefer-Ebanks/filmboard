@@ -34,6 +34,11 @@ import NewNotePage from "./pages/NewNotePage.tsx";
 import RelationshipsPage from "./pages/RelationshipsPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
 import RoadmapPage from "./pages/RoadmapPage.tsx";
+import LocationsPage from "./pages/LocationsPage.tsx";
+import ScenePage from "./pages/ScenePage.tsx";
+import ScenesPage from "./pages/ScenesPage.tsx";
+import StoryOrderPage from "./pages/StoryOrderPage.tsx";
+import ThreadsPage from "./pages/ThreadsPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 import SharePage from "./pages/SharePage.tsx";
 import TimelinePage from "./pages/TimelinePage.tsx";
@@ -78,6 +83,15 @@ export default function App() {
                     <Route path="c/:characterId" element={<CharacterPage />} />
                     <Route path="arcs" element={<ArcsPage />} />
                     <Route path="relationships" element={<RelationshipsPage />} />
+                  </Route>
+                ) : s.path === "scenes" ? (
+                  // Scenes: the corkboard, one page per scene, and three more views.
+                  <Route key="scenes" path="scenes">
+                    <Route index element={<ScenesPage />} />
+                    <Route path="s/:sceneId" element={<ScenePage />} />
+                    <Route path="order" element={<StoryOrderPage />} />
+                    <Route path="locations" element={<LocationsPage />} />
+                    <Route path="threads" element={<ThreadsPage />} />
                   </Route>
                 ) : (
                   <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />
