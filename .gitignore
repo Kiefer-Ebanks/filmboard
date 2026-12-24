@@ -26,3 +26,5 @@ dist-ssr
 # Local settings with your own Supabase values (see .env.example)
 .env
 .env.local
+# Mood board fonts, copied from node_modules by scripts/copy-excalidraw-fonts.mjs
+public/excalidraw-assets/

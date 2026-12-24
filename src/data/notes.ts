@@ -7,12 +7,17 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { addBeat, updateBeat } from "./beats.ts";
+import { addEvent } from "./events.ts";
 import { db, type Note } from "./db.ts";
 import { createIdea } from "./ideas.ts";
 import { deleteRecord, newId, now, saveRecord, updateRecord } from "./records.ts";
 
 // Save a new note. Leave ideaId out (or null) to put it in the Inbox.
-export async function createNote(body: string, ideaId: string | null = null, beatId: string | null = null): Promise<Note> {
+export async function createNote(
+  body: string,
+  ideaId: string | null = null,
+  beatId: string | null = null,
+): Promise<Note> {
   const time = now();
   return saveRecord<Note>("notes", {
     id: newId(),
@@ -62,6 +67,15 @@ export async function turnNoteIntoBeat(note: Note, ideaId: string, act: string) 
   if (rest) await updateBeat(beat.id, { summary: rest });
   await deleteNote(note.id);
   return beat;
+}
+
+// "Turn into > Event": adds an event at the end of the chosen idea's
+// timeline, with the note's first line as the title and the rest as details.
+export async function turnNoteIntoEvent(note: Note, ideaId: string) {
+  const { title, rest } = splitNote(note.body);
+  const event = await addEvent(ideaId, { title, summary: rest });
+  await deleteNote(note.id);
+  return event;
 }
 
 // Newest first.

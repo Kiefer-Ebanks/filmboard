@@ -72,6 +72,20 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
   for (const beat of beats) {
     await saveRecord("beats", { ...beat, id: newId(), ideaId: copy.id, createdAt: time });
   }
+  // The timeline's events come along too.
+  const events = await db.events.where("ideaId").equals(id).filter((event) => event.deleted === 0).toArray();
+  for (const event of events) {
+    await saveRecord("events", { ...event, id: newId(), ideaId: copy.id, createdAt: time });
+  }
+  // And the mood board with its pictures. The board's id is always its idea's id.
+  const board = await db.moodboards.get(id);
+  if (board && board.deleted === 0) {
+    await saveRecord("moodboards", { ...board, id: copy.id, ideaId: copy.id, createdAt: time });
+    const files = await db.moodboard_files.where("ideaId").equals(id).filter((file) => file.deleted === 0).toArray();
+    for (const file of files) {
+      await saveRecord("moodboard_files", { ...file, id: newId(), ideaId: copy.id, createdAt: time });
+    }
+  }
   return copy;
 }
 

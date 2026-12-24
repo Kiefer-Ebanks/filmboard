@@ -2,8 +2,8 @@
 // Notes that aren't filed to an idea yet (from the + button outside an idea,
 // or shared in from another app). Each note has two actions:
 //   File to   - pick an idea, and optionally one of its beats.
-//   Turn into - make it a new idea, or a beat in an idea.
-// Later phases add more "Turn into" choices (event, character, scene).
+//   Turn into - make it a new idea, or a beat or timeline event in an idea.
+// Later phases add more "Turn into" choices (character, scene).
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -11,7 +11,14 @@ import Sheet from "../components/Sheet.tsx";
 import { groupByAct, useBeats } from "../data/beats.ts";
 import type { Note } from "../data/db.ts";
 import { useIdeas } from "../data/ideas.ts";
-import { deleteNote, fileNote, turnNoteIntoBeat, turnNoteIntoIdea, useInboxNotes } from "../data/notes.ts";
+import {
+  deleteNote,
+  fileNote,
+  turnNoteIntoBeat,
+  turnNoteIntoEvent,
+  turnNoteIntoIdea,
+  useInboxNotes,
+} from "../data/notes.ts";
 
 // "20 Dec, 21:58"
 function shortTime(iso: string) {
@@ -27,8 +34,9 @@ function shortTime(iso: string) {
 // Pick an idea, then (optionally) a beat or an act in it.
 //   mode "file": choose a beat or "just the idea" -> fileNote
 //   mode "beat": choose which act the new beat goes in -> turnNoteIntoBeat
+//   mode "event": no second step, it goes at the end of the timeline -> turnNoteIntoEvent
 // ---------------------------------------------------------------------------
-function IdeaPicker({ note, mode, onDone }: { note: Note; mode: "file" | "beat"; onDone: () => void }) {
+function IdeaPicker({ note, mode, onDone }: { note: Note; mode: "file" | "beat" | "event"; onDone: () => void }) {
   const ideas = useIdeas();
   const [ideaId, setIdeaId] = useState<string | null>(null);
   const beats = useBeats(ideaId ?? undefined);
@@ -40,7 +48,18 @@ function IdeaPicker({ note, mode, onDone }: { note: Note; mode: "file" | "beat";
     return (
       <div className="choice-list">
         {ideas.map((idea) => (
-          <button key={idea.id} type="button" className="button" onClick={() => setIdeaId(idea.id)}>
+          <button
+            key={idea.id}
+            type="button"
+            className="button"
+            onClick={async () => {
+              if (mode === "event") {
+                // An event needs no second step: it joins the end of the timeline.
+                await turnNoteIntoEvent(note, idea.id);
+                onDone();
+              } else setIdeaId(idea.id);
+            }}
+          >
             {idea.title}
           </button>
         ))}
@@ -107,7 +126,7 @@ function IdeaPicker({ note, mode, onDone }: { note: Note; mode: "file" | "beat";
 }
 
 // What the sheet is doing, and for which note.
-type Action = { note: Note; kind: "file" | "turn" | "turn-beat" } | null;
+type Action = { note: Note; kind: "file" | "turn" | "turn-beat" | "turn-event" } | null;
 
 export default function InboxPage() {
   const notes = useInboxNotes();
@@ -115,7 +134,12 @@ export default function InboxPage() {
   const [action, setAction] = useState<Action>(null);
   const close = () => setAction(null);
 
-  const titles = { file: "File to", turn: "Turn into", "turn-beat": "Turn into a beat" };
+  const titles = {
+    file: "File to",
+    turn: "Turn into",
+    "turn-beat": "Turn into a beat",
+    "turn-event": "Turn into a timeline event",
+  };
 
   return (
     <section className="page">
@@ -151,6 +175,7 @@ export default function InboxPage() {
       <Sheet open={action !== null} onClose={close} title={action ? titles[action.kind] : ""}>
         {action?.kind === "file" ? <IdeaPicker note={action.note} mode="file" onDone={close} /> : null}
         {action?.kind === "turn-beat" ? <IdeaPicker note={action.note} mode="beat" onDone={close} /> : null}
+        {action?.kind === "turn-event" ? <IdeaPicker note={action.note} mode="event" onDone={close} /> : null}
         {action?.kind === "turn" ? (
           <div className="choice-list">
             <button
@@ -171,7 +196,14 @@ export default function InboxPage() {
             >
               Beat in an idea
             </button>
-            <p className="muted small">Events, characters and scenes arrive in later phases.</p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => setAction({ note: action.note, kind: "turn-event" })}
+            >
+              Event on a timeline
+            </button>
+            <p className="muted small">Characters and scenes arrive in later phases.</p>
           </div>
         ) : null}
       </Sheet>

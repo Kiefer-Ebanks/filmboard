@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "./db.ts";
 import { createIdea } from "./ideas.ts";
-import { createNote, fileNote, turnNoteIntoBeat, turnNoteIntoIdea } from "./notes.ts";
+import { createNote, fileNote, turnNoteIntoBeat, turnNoteIntoEvent, turnNoteIntoIdea } from "./notes.ts";
 
 beforeEach(async () => {
   await Promise.all(db.tables.map((table) => table.clear()));
@@ -42,5 +42,19 @@ describe("notes and the inbox", () => {
       title: "The stranger boards",
       summary: "She recognises him at once.",
     });
+  });
+
+  it("turns a note into an event at the end of a timeline", async () => {
+    const idea = await createIdea({ title: "T" });
+    const note = await createNote("The boat capsizes\nNobody sees it happen.");
+
+    const event = await turnNoteIntoEvent(note, idea.id);
+
+    expect(await db.events.get(event.id)).toMatchObject({
+      ideaId: idea.id,
+      title: "The boat capsizes",
+      summary: "Nobody sees it happen.",
+    });
+    expect((await db.notes.get(note.id))?.deleted).toBe(1);
   });
 });

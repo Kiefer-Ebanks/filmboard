@@ -68,6 +68,43 @@ export type Note = SyncedRecord & {
   body: string;
 };
 
+// One thing that happens in the story world (phase 2, the timeline). Events are
+// kept in chronological order, the order things really happen, which can
+// differ from the order the audience sees them in scenes (flashbacks etc.).
+// Later phases put characters on events (the arc timeline) and link scenes.
+export type StoryEvent = SyncedRecord & {
+  ideaId: string;
+  position: number; // chronological order within the idea (same scheme as beats)
+  title: string;
+  summary: string;
+  storyTime: string; // a free label for when it happens: "Day 3", "Ten years earlier", "1994"
+  offscreen: 0 | 1; // 1 = it happens but the audience never sees it (backstory)
+  side: EventSide; // which side of the line its card sits on (desktop timeline)
+};
+
+// Above or below the timeline's line. Cards on opposite sides can overlap
+// sideways, so a busy timeline takes less room.
+export type EventSide = "above" | "below";
+
+// An idea's mood board: one Excalidraw canvas per idea. Its id is the idea's
+// id, so two devices that both start a board offline end up with the same
+// board rather than two.
+export type MoodBoard = SyncedRecord & {
+  ideaId: string;
+  elements: unknown[]; // the shapes, text and image boxes, as Excalidraw saves them
+  background: string; // canvas colour
+};
+
+// One picture pasted onto a mood board. Pictures are stored apart from the
+// board, so moving a box around doesn't re-send every picture when it syncs.
+// fileId is Excalidraw's own name for the picture (the image box points at it).
+export type MoodBoardFile = SyncedRecord & {
+  ideaId: string;
+  fileId: string;
+  mimeType: string;
+  dataUrl: string; // the picture itself, as "data:image/jpeg;base64,..."
+};
+
 // One waiting change in the outbox. When you edit something we save the record
 // AND add an entry here. Sync sends everything in the outbox to the cloud, then
 // clears it. If you're offline the entries simply wait.
@@ -83,8 +120,9 @@ export type MetaEntry = { key: string; value: string };
 
 // The names of tables that sync to the cloud. New tables (characters, scenes...)
 // get added here in later phases. Order matters: a beat points at its idea, so
-// ideas must reach the cloud before beats, and beats before notes.
-export const SYNCED_TABLES = ["ideas", "beats", "notes"] as const;
+// ideas must reach the cloud before beats, and beats before notes. Events and
+// mood boards only point at ideas. (Table names are the database's names.)
+export const SYNCED_TABLES = ["ideas", "beats", "notes", "events", "moodboards", "moodboard_files"] as const;
 export type SyncedTableName = (typeof SYNCED_TABLES)[number];
 
 // The database class: lists the tables and their indexes.
@@ -92,6 +130,9 @@ class FilmBoardDB extends Dexie {
   ideas!: EntityTable<Idea, "id">;
   beats!: EntityTable<Beat, "id">;
   notes!: EntityTable<Note, "id">;
+  events!: EntityTable<StoryEvent, "id">;
+  moodboards!: EntityTable<MoodBoard, "id">;
+  moodboard_files!: EntityTable<MoodBoardFile, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
 
@@ -140,6 +181,29 @@ class FilmBoardDB extends Dexie {
             idea.templateId ??= "";
           }),
       );
+
+    // Schema version 4 (phase 2): the story timeline's events and mood boards.
+    this.version(4).stores({
+      events: "id, ideaId, updatedAt",
+      moodboards: "id, ideaId, updatedAt",
+      moodboard_files: "id, ideaId, updatedAt",
+    });
+
+    // Schema version 5: events remember which side of the line they sit on.
+    // Events saved before alternate, so an existing timeline spreads out.
+    this.version(5)
+      .stores({})
+      .upgrade(async (tx) => {
+        const events = await tx.table("events").toArray();
+        const byIdea = new Map<string, { id: string; position: number; side?: string }[]>();
+        for (const event of events) byIdea.set(event.ideaId, [...(byIdea.get(event.ideaId) ?? []), event]);
+        for (const list of byIdea.values()) {
+          list.sort((a, b) => a.position - b.position);
+          for (const [index, event] of list.entries()) {
+            if (!event.side) await tx.table("events").update(event.id, { side: index % 2 ? "below" : "above" });
+          }
+        }
+      });
   }
 }
 

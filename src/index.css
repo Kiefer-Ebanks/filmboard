@@ -1070,3 +1070,321 @@ select.input {
   background: transparent;
   font-size: 20px;
 }
+
+/* ---- Story timeline ---- */
+
+/* A tick box with its label beside it. */
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The line every event hangs on. */
+.timeline::before {
+  content: "";
+  position: absolute;
+  background: var(--accent);
+  opacity: 0.35;
+  border-radius: 2px;
+}
+
+.tl-item {
+  position: relative;
+  touch-action: manipulation;
+}
+
+.tl-item.dragging {
+  z-index: 2; /* the dragged event floats above the others */
+}
+
+.tl-item.dragging .tl-card {
+  box-shadow: 0 8px 24px rgba(25, 35, 55, 0.18);
+  border-color: var(--accent);
+}
+
+/* The story time label ("Day 3"), shown where the time moves on. */
+.tl-time {
+  display: inline-block;
+  font-family: "Architects Daughter", cursive;
+  font-size: 15px;
+  color: var(--accent-strong);
+}
+
+.tl-time:empty {
+  display: none;
+}
+
+.tl-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-1);
+}
+
+/* Events the audience never sees get a dashed edge, like a note to yourself. */
+.tl-offscreen {
+  border-style: dashed;
+  background: #fbfbfe;
+}
+
+.tl-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.tl-offscreen .tl-dot {
+  background: var(--bg);
+  border: 2px solid var(--accent);
+}
+
+.tl-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: var(--space-1) 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tl-chip {
+  font-size: 11px;
+}
+
+/* Phone: the line runs down the left, events hang off its right. */
+.timeline-down {
+  padding-left: 36px;
+  cursor: pointer; /* the whole line is a place to tap */
+}
+
+.timeline-down::before {
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+/* The gaps between cards are part of the line too: tap one to add there. */
+.timeline-down .tl-item {
+  padding-top: var(--space-3);
+}
+
+.timeline-down .tl-time {
+  margin-bottom: var(--space-1);
+}
+
+/* A finger-sized grab area around each dot on the phone line. */
+.tl-dot-grab {
+  position: absolute;
+  left: -38px;
+  top: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  cursor: grab;
+  touch-action: none; /* lets the drag take over touch on the dot */
+}
+
+.timeline-down .tl-dot {
+  left: 12px;
+  top: 12px;
+}
+
+.tl-hint {
+  font-size: 13px;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+/* Desktop: the line runs across with cards above and below it
+   (components/TimelineAcross.tsx works out where each card goes). */
+.timeline-scroll {
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+
+.ta-board {
+  position: relative;
+  min-width: 100%;
+  cursor: copy; /* click anywhere to add */
+}
+
+.ta-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.35;
+}
+
+.ta-stem {
+  position: absolute;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0.35;
+}
+
+/* The grab area around a dot on the desktop line. */
+.ta-dot-handle {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: ew-resize; /* it slides left and right */
+  touch-action: none;
+}
+
+.ta-dot-handle .tl-dot {
+  left: 8px;
+  top: 8px;
+  transition: transform 0.1s;
+}
+
+.ta-dot-handle:hover .tl-dot,
+.ta-dot-handle.dragging .tl-dot {
+  transform: scale(1.4);
+}
+
+.ta-dot-handle.dragging {
+  z-index: 4;
+}
+
+.ta-dot-hollow {
+  background: var(--bg);
+  border: 2px solid var(--accent);
+}
+
+.ta-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  overflow: hidden;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.ta-card:hover {
+  border-color: var(--accent);
+}
+
+/* Above the line, a card hangs from its bottom edge; below, from its top. */
+.ta-above {
+  justify-content: flex-end;
+}
+
+.ta-card.dragging {
+  z-index: 3;
+  cursor: grabbing;
+  box-shadow: 0 8px 24px rgba(25, 35, 55, 0.18);
+  border-color: var(--accent);
+}
+
+.ta-summary {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The "add event here" marker that follows the pointer. */
+.ta-ghost {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 2px dashed var(--accent);
+  background: var(--surface);
+  pointer-events: none;
+}
+
+.ta-ghost-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.ta-ghost-above .ta-ghost-label {
+  bottom: 18px;
+}
+
+.ta-ghost-below .ta-ghost-label {
+  top: 18px;
+}
+
+/* ---- Mood board ---- */
+
+/* The mood board page is all canvas, so it uses the full width. */
+.page-canvas {
+  max-width: none;
+  padding-bottom: var(--space-3);
+}
+
+.moodboard-tip {
+  font-size: 13px;
+}
+
+/* Excalidraw fills its parent, so the parent needs a real height: the
+   screen minus the top bar, page title and (on phone) the tab bar. */
+.moodboard-canvas {
+  height: calc(100dvh - 252px - var(--safe-top) - var(--safe-bottom));
+  min-height: 320px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+@media (min-width: 900px) {
+  .moodboard-canvas {
+    height: calc(100dvh - 150px);
+  }
+}
+
+.moodboard-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
