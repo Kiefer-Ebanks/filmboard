@@ -59,6 +59,12 @@ export function suggestSpeaker(lines: ScriptLine[], index: number): string | nul
   return null;
 }
 
+// Whether an action line has been started as a scene heading, e.g.
+// "INT. " or "ext." (the space or dot after it is what gives it away).
+export function looksLikeHeading(text: string): boolean {
+  return /^(INT|EXT|EST|INT\.?\/EXT|I\/E)[. ]/i.test(text);
+}
+
 // Words in a piece of prose (for the draft's word count).
 export function wordCount(text: string): number {
   return text.trim() ? text.trim().split(/\s+/).length : 0;

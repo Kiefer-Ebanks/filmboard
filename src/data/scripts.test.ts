@@ -76,3 +76,12 @@ describe("drafts", () => {
     expect(copiedScripts.find((s) => s.id === copiedScene.scriptId)?.title).toBe("Draft 2");
   });
 });
+
+describe("looksLikeHeading", () => {
+  it("spots INT. and EXT. at the start", async () => {
+    const { looksLikeHeading } = await import("./scripts.ts");
+    expect(looksLikeHeading("ext. beach")).toBe(true);
+    expect(looksLikeHeading("INT/EXT. CAR")).toBe(true);
+    expect(looksLikeHeading("Interesting.")).toBe(false);
+  });
+});

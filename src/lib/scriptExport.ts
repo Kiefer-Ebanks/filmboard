@@ -8,7 +8,7 @@
 // The PDF library (jsPDF) is only downloaded the first time you export.
 
 import type { Scene, Script, ScriptLine } from "../data/db.ts";
-import { chosenScript } from "../data/scripts.ts";
+import { chosenScript, looksLikeHeading } from "../data/scripts.ts";
 
 // One scene and the draft that counts for it (none if it isn't written yet).
 export type Piece = { scene: Scene; script: Script | undefined };
@@ -38,8 +38,6 @@ function plain(text: string): string {
 // Fountain
 // ---------------------------------------------------------------------------
 
-const HEADING_START = /^(INT|EXT|EST|INT\.?\/EXT|I\/E)[. ]/i;
-
 // One line written the way Fountain recognises it. Where the text alone
 // wouldn't be read as the right type, a "forcing" mark goes in front:
 // "." for a heading, "@" for a character, ">" for a transition, "!" for
@@ -48,7 +46,7 @@ export function fountainLine(line: ScriptLine): string {
   const text = line.text.trim();
   switch (line.type) {
     case "heading":
-      return HEADING_START.test(text) ? text.toUpperCase() : `.${text.toUpperCase()}`;
+      return looksLikeHeading(text) ? text.toUpperCase() : `.${text.toUpperCase()}`;
     case "character":
       return /[A-Z]/i.test(text) ? text.toUpperCase() : `@${text}`;
     case "parenthetical":
@@ -61,7 +59,7 @@ export function fountainLine(line: ScriptLine): string {
       return `[[${text}]]`;
     case "action": {
       const shouting = text === text.toUpperCase() && /[A-Z]/.test(text);
-      return shouting || HEADING_START.test(text) ? `!${text}` : text;
+      return shouting || looksLikeHeading(text) ? `!${text}` : text;
     }
   }
 }

@@ -20,7 +20,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { createCharacter } from "../data/characters.ts";
 import type { Character, Scene, Script, ScriptLine, ScriptLineType } from "../data/db.ts";
 import { addSceneLink } from "../data/scenes.ts";
-import { cycleType, LINE_TYPES, newLine, NEXT_TYPE, suggestSpeaker, updateScript } from "../data/scripts.ts";
+import {
+  cycleType,
+  LINE_TYPES,
+  looksLikeHeading,
+  newLine,
+  NEXT_TYPE,
+  suggestSpeaker,
+  updateScript,
+} from "../data/scripts.ts";
 import Portrait from "./Portrait.tsx";
 
 const SAVE_DELAY_MS = 500;
@@ -231,6 +239,9 @@ export default function ScriptEditor({ script, scene, cast }: { script: Script; 
                   if (match && !scene.characterIds.includes(match.id)) {
                     addSceneLink(scene.id, "characterIds", match.id);
                   }
+                } else if (line.type === "action" && looksLikeHeading(text)) {
+                  // "INT." or "EXT." at the start of an action line makes it a scene heading.
+                  edit(line.id, { text, type: "heading" });
                 } else edit(line.id, { text });
               }}
               onKeyDown={(e) => onKeyDown(e, at)}
