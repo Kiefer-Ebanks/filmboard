@@ -68,17 +68,9 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
     pinned: 0,
     archived: 0,
   });
-  const beats = await db.beats
-    .where("ideaId")
-    .equals(id)
-    .filter((beat) => beat.deleted === 0)
-    .toArray();
-  for (const beat of beats) {
-    await saveRecord("beats", { ...beat, id: newId(), ideaId: copy.id, createdAt: time });
-  }
-  // The timeline's events and the cast come along too. Each copy gets a new
-  // id; newIds remembers old id -> new id, so links between them (who's in
-  // which event, relationship lines) can point at the copies.
+  // Everything in the idea comes along too. Each copy gets a new id; newIds
+  // remembers old id -> new id, so links between records (who's in which
+  // event, a scene's beat, relationship lines) can point at the copies.
   const newIds = new Map<string, string>();
   const copyAll = async <T extends SyncedRecord & { ideaId: string }>(
     table: SyncedTableName,
@@ -99,7 +91,13 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
   const live = <T extends SyncedRecord>(records: T[]) => records.filter((record) => record.deleted === 0);
   const relink = (oldId: string) => newIds.get(oldId) ?? oldId;
 
-  await copyAll("events", live(await db.events.where("ideaId").equals(id).toArray()));
+  // Order matters: a record is copied after the ones it points at.
+  await copyAll("beats", live(await db.beats.where("ideaId").equals(id).toArray()));
+  await copyAll("threads", live(await db.threads.where("ideaId").equals(id).toArray()));
+  await copyAll("locations", live(await db.locations.where("ideaId").equals(id).toArray()));
+  await copyAll("events", live(await db.events.where("ideaId").equals(id).toArray()), (event) => ({
+    threadIds: (event.threadIds ?? []).map(relink),
+  }));
   await copyAll("characters", live(await db.characters.where("ideaId").equals(id).toArray()));
   await copyAll(
     "event_participants",
@@ -118,6 +116,18 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
     live(await db.relationship_changes.where("ideaId").equals(id).toArray()),
     (change) => ({ relationshipId: relink(change.relationshipId), eventId: relink(change.eventId) }),
   );
+  // Scenes and their pictures. A scene's lists of characters, events and
+  // threads point at the copies too.
+  await copyAll("scenes", live(await db.scenes.where("ideaId").equals(id).toArray()), (scene) => ({
+    beatId: scene.beatId ? relink(scene.beatId) : null,
+    locationId: scene.locationId ? relink(scene.locationId) : null,
+    characterIds: scene.characterIds.map(relink),
+    eventIds: scene.eventIds.map(relink),
+    threadIds: scene.threadIds.map(relink),
+  }));
+  await copyAll("scene_pictures", live(await db.scene_pictures.where("ideaId").equals(id).toArray()), (picture) => ({
+    sceneId: relink(picture.sceneId),
+  }));
   // And the mood board with its pictures. The board's id is always its idea's id.
   const board = await db.moodboards.get(id);
   if (board && board.deleted === 0) {
