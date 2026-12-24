@@ -65,7 +65,8 @@ export default function ScriptEditor({ script, scene, cast }: { script: Script; 
   const [lines, setLines] = useState<ScriptLine[]>(script.lines.length ? script.lines : [newLine("action")]);
   const [active, setActive] = useState<string | null>(null); // the focused line's id
   const boxes = useRef(new Map<string, HTMLTextAreaElement>());
-  const focusNext = useRef<{ id: string; caret: number | "end" } | null>(null);
+  // "all" selects the whole line, so typing replaces a suggested speaker.
+  const focusNext = useRef<{ id: string; caret: number | "end" | "all" } | null>(null);
   const pending = useRef<ScriptLine[] | null>(null); // lines waiting to be saved
   const timer = useRef<number | undefined>(undefined);
   const keyboard = useKeyboardOffset();
@@ -104,8 +105,11 @@ export default function ScriptEditor({ script, scene, cast }: { script: Script; 
     if (!box) return;
     focusNext.current = null;
     box.focus();
-    const at = target.caret === "end" ? box.value.length : target.caret;
-    box.setSelectionRange(at, at);
+    if (target.caret === "all") box.select();
+    else {
+      const at = target.caret === "end" ? box.value.length : target.caret;
+      box.setSelectionRange(at, at);
+    }
   });
 
   // Grow each box to fit its text (no scrollbars inside a line).
@@ -126,23 +130,27 @@ export default function ScriptEditor({ script, scene, cast }: { script: Script; 
     change(lines.map((line) => (line.id === id ? { ...line, ...changes } : line)));
   }
 
-  // Name a character line's speaker, and make sure they're in the scene.
-  function setSpeaker(id: string, character: Character) {
-    edit(id, { text: character.name, characterId: character.id });
-    if (!scene.characterIds.includes(character.id)) addSceneLink(scene.id, "characterIds", character.id);
-  }
-
-  // A new line after line `at`. A new character line is filled in with the
+  // A new line after line `at` of `from` (the lines as they are now, or
+  // as a change just made them). A new character line is filled in with the
   // person who probably speaks next.
-  function insertAfter(at: number, type: ScriptLineType, text = "") {
-    let line = newLine(type, text);
-    if (type === "character" && !text) {
-      const next = cast.find((c) => c.id === suggestSpeaker(lines, at + 1));
+  function insertAfter(at: number, type: ScriptLineType, from: ScriptLine[] = lines) {
+    let line = newLine(type);
+    if (type === "character") {
+      const next = cast.find((c) => c.id === suggestSpeaker(from, at + 1));
       if (next) line = newLine("character", next.name, next.id);
     }
-    const next = [...lines.slice(0, at + 1), line, ...lines.slice(at + 1)];
-    change(next);
-    focusNext.current = { id: line.id, caret: type === "character" && line.text ? "end" : 0 };
+    change([...from.slice(0, at + 1), line, ...from.slice(at + 1)]);
+    focusNext.current = { id: line.id, caret: line.text ? "all" : 0 };
+  }
+
+  // Pick who speaks on character line `at`, then start their dialogue
+  // underneath. Someone not in the scene yet is added to it.
+  function pickSpeaker(at: number, character: Character) {
+    const named = lines.map((line, i) =>
+      i === at ? { ...line, text: character.name, characterId: character.id } : line,
+    );
+    insertAfter(at, "dialogue", named);
+    if (!scene.characterIds.includes(character.id)) addSceneLink(scene.id, "characterIds", character.id);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>, at: number) {
@@ -243,10 +251,7 @@ export default function ScriptEditor({ script, scene, cast }: { script: Script; 
                   className={`cast-chip ${current.characterId === character.id ? "selected" : ""} ${inScene.includes(character) ? "" : "not-in-scene"}`}
                   style={current.characterId === character.id ? { borderColor: character.color } : undefined}
                   onMouseDown={keepFocus}
-                  onClick={() => {
-                    setSpeaker(current.id, character);
-                    insertAfter(index, "dialogue");
-                  }}
+                  onClick={() => pickSpeaker(index, character)}
                   title={inScene.includes(character) ? undefined : "Not in this scene yet: picking them adds them"}
                 >
                   <Portrait character={character} size={20} />
@@ -261,8 +266,7 @@ export default function ScriptEditor({ script, scene, cast }: { script: Script; 
                   onMouseDown={keepFocus}
                   onClick={async () => {
                     const character = await createCharacter(scene.ideaId, { name: current.text });
-                    setSpeaker(current.id, character);
-                    insertAfter(index, "dialogue");
+                    pickSpeaker(index, character);
                   }}
                 >
                   + Add “{current.text.trim()}” to the cast
