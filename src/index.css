@@ -2352,7 +2352,8 @@ select.input {
   line-height: 1.45;
 }
 
-.sl textarea {
+.sl textarea,
+.sl-text {
   display: block;
   width: 100%;
   border: 0;
@@ -2375,7 +2376,8 @@ select.input {
   margin-top: 1.2em;
 }
 
-.sl-heading textarea {
+.sl-heading textarea,
+.sl-heading .sl-text {
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -2388,7 +2390,8 @@ select.input {
   margin: 0.9em 0 0 37%;
 }
 
-.sl-character textarea {
+.sl-character textarea,
+.sl-character .sl-text {
   text-transform: uppercase;
 }
 
@@ -2404,7 +2407,8 @@ select.input {
   margin-top: 0.9em;
 }
 
-.sl-transition textarea {
+.sl-transition textarea,
+.sl-transition .sl-text {
   text-align: right;
   text-transform: uppercase;
 }
@@ -2413,7 +2417,8 @@ select.input {
   margin-top: 0.9em;
 }
 
-.sl-note textarea {
+.sl-note textarea,
+.sl-note .sl-text {
   color: #7a6a00;
   background: #fff8d6;
   font-style: italic;
@@ -2496,4 +2501,55 @@ select.input {
   font-size: 17px;
   line-height: 1.7;
   min-height: 50vh;
+}
+
+/* ---- The whole script / manuscript (pages/WholeScriptPage.tsx) ---- */
+
+.whole-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sl-text {
+  white-space: pre-wrap;
+}
+
+/* The label above each scene: not part of the script, just a way in. */
+.whole-label {
+  display: block;
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.whole-scene:first-child .whole-label {
+  margin-top: 0;
+}
+
+.whole-page.script-page {
+  padding-bottom: var(--space-5);
+}
+
+.prose-whole {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) clamp(var(--space-3), 8%, 80px);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.prose-whole p {
+  margin: 0;
+  text-indent: 2em;
+}
+
+/* "#" between scenes, as in a manuscript */
+.prose-whole .whole-scene + .whole-scene::before {
+  content: "#";
+  display: block;
+  text-align: center;
+  margin-top: var(--space-4);
 }
