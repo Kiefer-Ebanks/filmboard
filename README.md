@@ -80,6 +80,7 @@ Some phases add a new file to `supabase/migrations/`. Run it in the Supabase SQL
 | `20261224030000_phase4_scenes.sql` | 4 | scenes, locations, threads (subplots) and scene pictures; threads on events |
 | `20261224040000_phase5_scripts.sql` | 5 | scene drafts (screenplay lines or prose), and which draft counts |
 | `20261224050000_phase6_revisions.sql` | 6 | snapshots of drafts, and revision notes |
+| `20261224060000_phase7_production.sql` | 7 | shot lists with storyboard frames, props, and the props each scene needs |
 
 ## One-time setup: Vercel (hosting)
 
