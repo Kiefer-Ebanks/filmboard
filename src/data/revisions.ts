@@ -182,3 +182,16 @@ export const lineKey = (line: ScriptLine) => `${line.type}:${line.text.trim()}`;
 export function paragraphs(prose: string): string[] {
   return prose.split(/\n+/).filter((paragraph) => paragraph.trim());
 }
+
+// Where each note's words are in a piece of prose, as [start, end) ranges
+// in order (for highlighting them). A note whose words are no longer there
+// is left out.
+export function noteRanges(text: string, notes: RevisionNote[]) {
+  const ranges: { start: number; end: number; note: RevisionNote }[] = [];
+  for (const note of notes) {
+    if (!note.quote) continue;
+    const start = text.indexOf(note.quote);
+    if (start >= 0) ranges.push({ start, end: start + note.quote.length, note });
+  }
+  return ranges.sort((a, b) => a.start - b.start);
+}

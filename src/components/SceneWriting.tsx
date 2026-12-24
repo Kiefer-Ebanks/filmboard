@@ -30,6 +30,7 @@ import {
 import ChangesView from "./ChangesView.tsx";
 import DraftView from "./DraftView.tsx";
 import NoteSheet from "./NoteSheet.tsx";
+import ProseEditor from "./ProseEditor.tsx";
 import Portrait from "./Portrait.tsx";
 import RevisionNoteItem from "./RevisionNoteItem.tsx";
 import ScriptEditor from "./ScriptEditor.tsx";
@@ -68,7 +69,11 @@ export default function SceneWriting({
   const inScene = cast.filter((c) => scene.characterIds.includes(c.id));
   const compare = scripts.find((script) => script.id === compareId && script.id !== open?.id);
   const openNotes = (notes ?? []).filter((note) => note.done === 0);
-  const notedLineIds = new Set(openNotes.flatMap((note) => (note.lineId ? [note.lineId] : [])));
+  // Open notes by the line they're on, so the editor can highlight those lines.
+  const lineNotes = new Map<string, typeof openNotes>();
+  for (const note of openNotes) {
+    if (note.lineId) lineNotes.set(note.lineId, [...(lineNotes.get(note.lineId) ?? []), note]);
+  }
   // A snapshot is only compared with the draft it came from.
   const comparingSnapshot = snapshot && snapshot.scriptId === open?.id ? snapshot : undefined;
 
@@ -194,20 +199,18 @@ export default function SceneWriting({
 
         {prose ? (
           <div className="prose-page" ref={prosePage}>
-            <TextField
+            <ProseEditor
               key={open.id}
               label={open.title}
-              multiline
-              rows={18}
               value={open.prose}
-              placeholder="Write the scene…"
+              notes={openNotes.filter((note) => note.scriptId === open.id)}
               onSave={(text) => updateScript(open.id, { prose: text })}
             />
             <div className="prose-foot">
               <span className="muted small">{wordCount(open.prose)} words</span>
               {/* Doesn't take focus, so the selected words stay selected */}
               <button type="button" className="button" onMouseDown={(e) => e.preventDefault()} onClick={noteOnProse}>
-                ✎ Fix note
+                ✎ Add fix note
               </button>
             </div>
           </div>
@@ -218,7 +221,7 @@ export default function SceneWriting({
             script={open}
             scene={scene}
             cast={cast}
-            notedLineIds={notedLineIds}
+            lineNotes={lineNotes}
             onNote={(line) => setNoting({ lineId: line.id, quote: line.text })}
           />
         )}
@@ -310,7 +313,7 @@ export default function SceneWriting({
               ))}
             </ul>
           ) : (
-            <p className="small muted">None. Use ✎ Fix note on a line to leave yourself one.</p>
+            <p className="small muted">None. Use ✎ Add fix note on a line to leave yourself one.</p>
           )}
           <button type="button" className="button" onClick={() => setNoting({ lineId: null, quote: "" })}>
             + Note on this scene

@@ -93,7 +93,7 @@ export default function RevisionsPage() {
 
         {total === 0 ? (
           <p className="muted small">
-            Nothing to fix. In a scene's script or draft, use ✎ Fix note to leave yourself a note on a line.
+            Nothing to fix. In a scene's script or draft, use ✎ Add fix note to leave yourself a note on a line.
           </p>
         ) : null}
 
