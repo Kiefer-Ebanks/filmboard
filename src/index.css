@@ -696,12 +696,18 @@ select {
   gap: var(--space-3);
 }
 
-/* Native dropdowns get the same look as text boxes. */
-select.input {
+/* Native dropdowns get the same look as text boxes, and so do text boxes
+   with suggestions (components/SuggestInput.tsx), so every dropdown in the
+   app has the same arrow. */
+select.input,
+.suggest-input {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
     linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
   padding-right: 32px;
@@ -1850,12 +1856,16 @@ select.input {
 }
 
 .rel-face.picked .portrait {
-  box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--accent);
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 0 0 7px var(--accent);
 }
 
 /* People in the event the story slider is on */
 .rel-face.in-event .portrait {
-  box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--ring);
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 0 0 7px var(--ring);
 }
 
 .rel-suggestion {
@@ -1994,7 +2004,12 @@ select.input {
   cursor: grab;
   touch-action: manipulation;
   /* A faint red rule under the top line, like a real index card */
-  background-image: linear-gradient(transparent 38px, rgba(214, 69, 91, 0.25) 38px, rgba(214, 69, 91, 0.25) 39px, transparent 39px);
+  background-image: linear-gradient(
+    transparent 38px,
+    rgba(214, 69, 91, 0.25) 38px,
+    rgba(214, 69, 91, 0.25) 39px,
+    transparent 39px
+  );
 }
 
 .scene-card.dragging {
@@ -3159,4 +3174,62 @@ select.input {
 .shot-name::placeholder {
   color: var(--accent);
   opacity: 1;
+}
+
+/* ---- Text boxes with a dropdown of suggestions (components/SuggestInput.tsx) ---- */
+
+.suggest {
+  position: relative;
+}
+
+/* The arrow area on the right: tap it to see every suggestion */
+.suggest-arrow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 36px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.suggest-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(25, 35, 55, 0.12);
+}
+
+/* Opens upwards when the box is near the bottom of the screen */
+.suggest-list.up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.suggest-option {
+  font-weight: 400; /* not bold like the label it sits in */
+  padding: 8px var(--space-3);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.suggest-option:hover,
+.suggest-option.active {
+  background: var(--accent-soft);
+}
+
+.suggest-option.chosen {
+  color: var(--accent);
+  font-weight: 700;
 }
