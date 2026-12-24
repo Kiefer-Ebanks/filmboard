@@ -2,8 +2,8 @@
 // Notes that aren't filed to an idea yet (from the + button outside an idea,
 // or shared in from another app). Each note has two actions:
 //   File to   - pick an idea, and optionally one of its beats.
-//   Turn into - make it a new idea, or a beat or timeline event in an idea.
-// Later phases add more "Turn into" choices (character, scene).
+//   Turn into - make it a new idea, or a beat, timeline event, character or
+//               scene in an idea.
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +15,9 @@ import {
   deleteNote,
   fileNote,
   turnNoteIntoBeat,
+  turnNoteIntoCharacter,
   turnNoteIntoEvent,
+  turnNoteIntoScene,
   turnNoteIntoIdea,
   useInboxNotes,
 } from "../data/notes.ts";
@@ -35,8 +37,11 @@ function shortTime(iso: string) {
 //   mode "file": choose a beat or "just the idea" -> fileNote
 //   mode "beat": choose which act the new beat goes in -> turnNoteIntoBeat
 //   mode "event": no second step, it goes at the end of the timeline -> turnNoteIntoEvent
+//   mode "character" / "scene": no second step either, they join the end of
+//   the cast / corkboard -> turnNoteIntoCharacter / turnNoteIntoScene
 // ---------------------------------------------------------------------------
-function IdeaPicker({ note, mode, onDone }: { note: Note; mode: "file" | "beat" | "event"; onDone: () => void }) {
+type PickerMode = "file" | "beat" | "event" | "character" | "scene";
+function IdeaPicker({ note, mode, onDone }: { note: Note; mode: PickerMode; onDone: () => void }) {
   const ideas = useIdeas();
   const [ideaId, setIdeaId] = useState<string | null>(null);
   const beats = useBeats(ideaId ?? undefined);
@@ -56,6 +61,12 @@ function IdeaPicker({ note, mode, onDone }: { note: Note; mode: "file" | "beat" 
               if (mode === "event") {
                 // An event needs no second step: it joins the end of the timeline.
                 await turnNoteIntoEvent(note, idea.id);
+                onDone();
+              } else if (mode === "character") {
+                await turnNoteIntoCharacter(note, idea.id);
+                onDone();
+              } else if (mode === "scene") {
+                await turnNoteIntoScene(note, idea.id);
                 onDone();
               } else setIdeaId(idea.id);
             }}
@@ -126,7 +137,10 @@ function IdeaPicker({ note, mode, onDone }: { note: Note; mode: "file" | "beat" 
 }
 
 // What the sheet is doing, and for which note.
-type Action = { note: Note; kind: "file" | "turn" | "turn-beat" | "turn-event" } | null;
+type Action = {
+  note: Note;
+  kind: "file" | "turn" | "turn-beat" | "turn-event" | "turn-character" | "turn-scene";
+} | null;
 
 export default function InboxPage() {
   const notes = useInboxNotes();
@@ -139,6 +153,8 @@ export default function InboxPage() {
     turn: "Turn into",
     "turn-beat": "Turn into a beat",
     "turn-event": "Turn into a timeline event",
+    "turn-character": "Turn into a character",
+    "turn-scene": "Turn into a scene",
   };
 
   return (
@@ -176,6 +192,8 @@ export default function InboxPage() {
         {action?.kind === "file" ? <IdeaPicker note={action.note} mode="file" onDone={close} /> : null}
         {action?.kind === "turn-beat" ? <IdeaPicker note={action.note} mode="beat" onDone={close} /> : null}
         {action?.kind === "turn-event" ? <IdeaPicker note={action.note} mode="event" onDone={close} /> : null}
+        {action?.kind === "turn-character" ? <IdeaPicker note={action.note} mode="character" onDone={close} /> : null}
+        {action?.kind === "turn-scene" ? <IdeaPicker note={action.note} mode="scene" onDone={close} /> : null}
         {action?.kind === "turn" ? (
           <div className="choice-list">
             <button
@@ -203,7 +221,20 @@ export default function InboxPage() {
             >
               Event on a timeline
             </button>
-            <p className="muted small">Characters and scenes arrive in later phases.</p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => setAction({ note: action.note, kind: "turn-character" })}
+            >
+              Character in a cast
+            </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() => setAction({ note: action.note, kind: "turn-scene" })}
+            >
+              Scene on a corkboard
+            </button>
           </div>
         ) : null}
       </Sheet>
