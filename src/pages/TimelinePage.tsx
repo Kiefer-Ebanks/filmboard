@@ -34,11 +34,12 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useId, useState, type FormEvent, type MouseEvent } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { useParams } from "react-router-dom";
 import PremiseStrip from "../components/PremiseStrip.tsx";
 import Sheet from "../components/Sheet.tsx";
 import TextField from "../components/TextField.tsx";
+import SuggestInput from "../components/SuggestInput.tsx";
 import TimelineAcross from "../components/TimelineAcross.tsx";
 import { EventCastPicker, EventFaces } from "../components/EventCast.tsx";
 import EventScenes from "../components/EventScenes.tsx";
@@ -168,7 +169,6 @@ function AddEventForm({
 }) {
   const [title, setTitle] = useState("");
   const [storyTime, setStoryTime] = useState(initialTime);
-  const listId = useId(); // links the time box to its suggestions
   function handle(e: FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
@@ -189,20 +189,14 @@ function AddEventForm({
       </label>
       <label className="field">
         <span>Story time (optional)</span>
-        <input
-          className="input"
+        {/* Time labels already used on this timeline, offered as you type */}
+        <SuggestInput
           value={storyTime}
-          onChange={(e) => setStoryTime(e.target.value)}
+          onChange={setStoryTime}
+          suggestions={timeLabels}
           placeholder="Day 3, Ten years earlier, 1994..."
-          list={listId}
         />
       </label>
-      {/* Time labels already used on this timeline, offered as you type */}
-      <datalist id={listId}>
-        {timeLabels.map((label) => (
-          <option key={label} value={label} />
-        ))}
-      </datalist>
       <button type="submit" className="button button-primary" disabled={!title.trim()}>
         Add event
       </button>
