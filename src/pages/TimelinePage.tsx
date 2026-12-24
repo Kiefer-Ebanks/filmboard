@@ -3,11 +3,12 @@
 // the order it really happens (including backstory the audience never sees).
 //
 //   - Phone: a vertical line, read top to bottom. Tap anywhere on the line
-//     (or in a gap between cards) to add an event at that point. Drag the ⠿
-//     handle to reorder (hold it briefly first).
+//     (or in a gap between cards) to add an event at that point. Drag an
+//     event's dot or its ⠿ handle to move it (hold it briefly first).
 //   - Desktop: a horizontal line with cards above and below it, which scrolls
 //     sideways (see components/TimelineAcross.tsx). Click anywhere on it to
-//     add an event at that point and on that side; drag cards to move them.
+//     add an event at that point and on that side; drag cards, or slide
+//     their dots along the line, to move them.
 //   - "Add event" at the bottom adds one at the end.
 //   - Each event can carry a story time ("Day 3", "Ten years earlier"). The
 //     label shows wherever the time changes.
@@ -61,8 +62,11 @@ function EventItem({ event, showTime, onOpen }: { event: StoryEvent; showTime: b
       <span className="tl-time on-paper">{showTime ? event.storyTime : ""}</span>
 
       <div className={`card tl-card ${event.offscreen ? "tl-offscreen" : ""}`}>
-        {/* The dot sits on the line itself (drawn in CSS) */}
-        <span className="tl-dot" aria-hidden="true" />
+        {/* The dot sits on the line itself. Hold and drag it, like the ⠿
+            handle, to move the event up or down the timeline. */}
+        <span className="tl-dot-grab" aria-hidden="true" {...listeners}>
+          <span className="tl-dot" />
+        </span>
         <button type="button" className="beat-handle" aria-label={`Move ${event.title}`} {...attributes} {...listeners}>
           ⠿
         </button>
@@ -264,8 +268,8 @@ export default function TimelinePage() {
         <>
           <p className="muted on-paper tl-hint">
             {isDesktop
-              ? "Click anywhere above or below the line to add an event there. Drag cards to move them."
-              : "Tap anywhere on the line to add an event there."}
+              ? "Click anywhere above or below the line to add an event there. Drag a card, or slide its dot along the line, to move it."
+              : "Tap anywhere on the line to add an event there. Hold and drag a dot to move its event."}
           </p>
           {isDesktop ? (
             <TimelineAcross

@@ -1198,9 +1198,20 @@ select.input {
   margin-bottom: var(--space-1);
 }
 
+/* A finger-sized grab area around each dot on the phone line. */
+.tl-dot-grab {
+  position: absolute;
+  left: -38px;
+  top: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  cursor: grab;
+  touch-action: none; /* lets the drag take over touch on the dot */
+}
+
 .timeline-down .tl-dot {
-  left: -26px;
-  top: calc(50% - 6px);
+  left: 12px;
+  top: 12px;
 }
 
 .tl-hint {
@@ -1236,6 +1247,33 @@ select.input {
   width: 2px;
   background: var(--accent);
   opacity: 0.35;
+}
+
+/* The grab area around a dot on the desktop line. */
+.ta-dot-handle {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: ew-resize; /* it slides left and right */
+  touch-action: none;
+}
+
+.ta-dot-handle .tl-dot {
+  left: 8px;
+  top: 8px;
+  transition: transform 0.1s;
+}
+
+.ta-dot-handle:hover .tl-dot,
+.ta-dot-handle.dragging .tl-dot {
+  transform: scale(1.4);
+}
+
+.ta-dot-handle.dragging {
+  z-index: 4;
 }
 
 .ta-dot-hollow {
