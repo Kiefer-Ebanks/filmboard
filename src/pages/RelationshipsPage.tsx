@@ -42,6 +42,7 @@ import {
   useRelationshipChanges,
   useRelationships,
 } from "../data/relationships.ts";
+import { useScenes } from "../data/scenes.ts";
 import { useIsDesktop } from "../lib/useIsDesktop.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
 
@@ -96,6 +97,31 @@ function TypePicker({ value, onChange }: { value: string; onChange: (type: strin
         onSave={(type) => type.trim() && onChange(type.trim())}
       />
     </div>
+  );
+}
+
+// The scenes both characters are in, as links.
+function SharedScenes({ line }: { line: Relationship }) {
+  const scenes = useScenes(line.ideaId);
+  if (!scenes) return null;
+  const both = scenes.filter(
+    (scene) => scene.characterIds.includes(line.fromId) && scene.characterIds.includes(line.toId),
+  );
+  return (
+    <>
+      <span className="rel-label">Scenes they share ({both.length})</span>
+      {both.length === 0 ? (
+        <p className="muted small">None yet. Put them both in a scene.</p>
+      ) : (
+        <ul className="rel-shared">
+          {both.map((scene) => (
+            <li key={scene.id}>
+              <Link to={`/ideas/${line.ideaId}/scenes/s/${scene.id}`}>{scene.title || "Untitled scene"}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -156,6 +182,8 @@ function LineEditor({
           ))}
         </ul>
       )}
+
+      <SharedScenes line={line} />
 
       <span className="rel-label">How it changes</span>
       {mine.map((change) => (
