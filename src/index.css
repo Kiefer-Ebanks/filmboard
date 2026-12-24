@@ -1029,8 +1029,8 @@ select.input {
 }
 
 .idea-row-title {
-  font-size: 17px;
-  line-height: 1.3;
+  font-size: 20px; /* same size as the old idea card titles */
+  line-height: 1.2;
 }
 
 /* The logline under the title, at most two lines. */
