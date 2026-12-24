@@ -38,6 +38,7 @@ import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import CastNav from "../components/CastNav.tsx";
 import EmotionPicker from "../components/EmotionPicker.tsx";
+import EventScenes from "../components/EventScenes.tsx";
 import { EventCastPicker } from "../components/EventCast.tsx";
 import Portrait from "../components/Portrait.tsx";
 import PremiseStrip from "../components/PremiseStrip.tsx";
@@ -47,6 +48,7 @@ import { addParticipant, updateParticipant, useCharacters, useParticipants } fro
 import type { Character, EventParticipant, StoryEvent } from "../data/db.ts";
 import { moveEvent, useEvents } from "../data/events.ts";
 import { useIdea } from "../data/ideas.ts";
+import { useScenes } from "../data/scenes.ts";
 import { useIsDesktop } from "../lib/useIsDesktop.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
 
@@ -148,6 +150,7 @@ function ArcEventEditor({ event, cast, links }: { event: StoryEvent; cast: Chara
           </div>
         );
       })}
+      <EventScenes event={event} />
       <Link to={`/ideas/${event.ideaId}/timeline`} className="button">
         Open the story timeline
       </Link>
@@ -161,6 +164,7 @@ export default function ArcsPage() {
   const cast = useCharacters(ideaId);
   const events = useEvents(ideaId);
   const links = useParticipants(ideaId);
+  const scenes = useScenes(ideaId); // for the "scene" link beside a focused dot
   const [hidden, setHidden] = useState<Set<string>>(new Set()); // lanes switched off
   const [focus, setFocus] = useState<string | null>(null); // the tapped event
   const [editing, setEditing] = useState<string | null>(null); // event open in the sheet
@@ -176,7 +180,7 @@ export default function ArcsPage() {
     useSensor(KeyboardSensor),
   );
 
-  if (idea === undefined || cast === undefined || events === undefined || links === undefined) return null;
+  if (idea === undefined || cast === undefined || events === undefined || links === undefined || !scenes) return null;
   if (idea === null) return <NotFoundPage />;
 
   const col = ZOOMS[zoom];
@@ -503,6 +507,14 @@ export default function ArcsPage() {
                         })
                         .join(" · ")}
                     </span>
+                    {/* The scenes that show this moment */}
+                    {scenes
+                      .filter((scene) => scene.eventIds.includes(focused.event.id))
+                      .map((scene) => (
+                        <Link key={scene.id} className="small" to={`/ideas/${idea.id}/scenes/s/${scene.id}`}>
+                          Scene: {scene.title || "Untitled"}
+                        </Link>
+                      ))}
                     <button type="button" className="button small-button" onClick={() => setEditing(focused.event.id)}>
                       Edit
                     </button>
