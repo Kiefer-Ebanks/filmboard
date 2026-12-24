@@ -3138,3 +3138,25 @@ select.input {
   justify-content: center;
   gap: var(--space-1);
 }
+
+/* The shot's name, typed over its automatic number */
+.shot-name {
+  width: 72px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.shot-name:hover,
+.shot-name:focus {
+  border-color: var(--border);
+  background: var(--surface);
+  outline: none;
+}
+
+.shot-name::placeholder {
+  color: var(--accent);
+  opacity: 1;
+}

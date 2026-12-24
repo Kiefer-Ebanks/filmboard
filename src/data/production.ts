@@ -51,6 +51,12 @@ export function shotNumber(sceneIndex: number, shotIndex: number): string {
   return `${sceneIndex + 1}${letters}`;
 }
 
+// What a shot is called: the name you gave it, or else its automatic number.
+// (Shots saved before names existed have no label at all.)
+export function shotName(shot: Pick<Shot, "label">, sceneIndex: number, shotIndex: number): string {
+  return shot.label?.trim() || shotNumber(sceneIndex, shotIndex);
+}
+
 // ---------------------------------------------------------------------------
 // Shots
 // ---------------------------------------------------------------------------
@@ -80,6 +86,7 @@ export async function createShot(scene: Scene, input: Partial<Pick<Shot, "size" 
     ideaId: scene.ideaId,
     sceneId: scene.id,
     position: positionBetween(existing.at(-1)?.position, undefined),
+    label: "",
     size: input.size ?? "",
     angle: "",
     movement: "",

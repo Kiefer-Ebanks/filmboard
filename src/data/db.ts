@@ -291,6 +291,7 @@ export type Shot = SyncedRecord & {
   ideaId: string;
   sceneId: string;
   position: number; // order within the scene
+  label: string; // your own name for the shot, e.g. "2" or "3B" ("" = numbered for you: 1A, 1B...)
   size: string; // shot size: "WS" wide, "MS" medium, "CU" close-up... or your own word
   angle: string; // eye level, high, low, overhead...
   movement: string; // static, pan, dolly, handheld...

@@ -9,7 +9,7 @@
 // Like the script exports, the PDF library only loads the first time.
 
 import type { Character, Location, Prop, Scene, Shot } from "../data/db.ts";
-import { numberRuns, scenesFor, shotNumber, type SceneBreakdown } from "../data/production.ts";
+import { numberRuns, scenesFor, shotName, type SceneBreakdown } from "../data/production.ts";
 import { sceneHeading } from "../data/scenes.ts";
 import { plain } from "./scriptExport.ts";
 
@@ -109,7 +109,7 @@ export async function shotListPdf(data: ProductionData): Promise<Blob> {
     shots.forEach((shot, i) => {
       pdf.setFontSize(9);
       const cells = [
-        shotNumber(si, i),
+        shotName(shot, si, i),
         shot.size,
         shot.angle,
         shot.movement,
@@ -165,7 +165,7 @@ export async function storyboardPdf(data: ProductionData): Promise<Blob> {
     pdf.rect(x, y, frameW, frameH);
     pdf.setFontSize(10);
     pdf.setFont("courier", "bold");
-    pdf.text(`${shotNumber(si, i)}  ${plain(shot.size)}`, x, y + frameH + 0.2);
+    pdf.text(`${plain(shotName(shot, si, i))}  ${plain(shot.size)}`, x, y + frameH + 0.2);
     pdf.setFont("courier", "normal");
     pdf.setFontSize(8);
     pdf.text(plain(scene.title || "Untitled scene"), x + frameW, y + frameH + 0.2, { align: "right" });

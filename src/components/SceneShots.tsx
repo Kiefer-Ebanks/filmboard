@@ -1,7 +1,7 @@
 // File: SceneShots.tsx
 // A scene's shot list (films): the "Shots" tab of the scene page.
 // Each shot has a number (1A, 1B... from the scene's number and its place
-// in the list), a storyboard frame you draw or photograph, the shot size,
+// in the list, or any name you type over it, like "2" or "3B"), a storyboard frame you draw or photograph, the shot size,
 // angle, movement and lens, what we see, and who's in it. Drag the ⋮⋮
 // handle to reorder. Tick "Shot" on the day once it's done.
 
@@ -54,7 +54,7 @@ function ShotCard({
   onFrame,
 }: {
   shot: Shot;
-  number: string;
+  number: string; // its automatic number, shown until you name it yourself
   cast: Character[]; // the scene's cast, to pick who's in the shot
   onFrame: () => void;
 }) {
@@ -62,6 +62,7 @@ function ShotCard({
     id: shot.id,
   });
   const [deleting, setDeleting] = useState(false);
+  const [label, setLabel] = useState(shot.label ?? ""); // typed here, so the cursor doesn't jump
   return (
     <li
       ref={setNodeRef}
@@ -73,13 +74,24 @@ function ShotCard({
           type="button"
           ref={setActivatorNodeRef}
           className="icon-button drag-handle"
-          aria-label={`Move shot ${number}`}
+          aria-label={`Move shot ${label || number}`}
           {...attributes}
           {...listeners}
         >
           ⋮⋮
         </button>
-        <span className="shot-number">{number}</span>
+        {/* The shot's name: type over the automatic number to rename it */}
+        <input
+          className="shot-number shot-name"
+          value={label}
+          placeholder={number}
+          aria-label={`Shot name (leave empty for ${number})`}
+          title="Rename this shot"
+          onChange={(e) => {
+            setLabel(e.target.value);
+            updateShot(shot.id, { label: e.target.value });
+          }}
+        />
         <span className="muted small grow">{SHOT_SIZE_NAMES[shot.size] ?? shot.size}</span>
         <label className="shot-shot small">
           <input
@@ -93,7 +105,12 @@ function ShotCard({
 
       <div className="shot-body">
         {/* The storyboard frame: tap to draw (or keep drawing) */}
-        <button type="button" className="shot-frame" onClick={onFrame} aria-label={`Storyboard frame for ${number}`}>
+        <button
+          type="button"
+          className="shot-frame"
+          onClick={onFrame}
+          aria-label={`Storyboard frame for ${label || number}`}
+        >
           {shot.image ? <img src={shot.image} alt="" /> : <span className="muted small">+ Draw the frame</span>}
         </button>
 
