@@ -7,7 +7,7 @@
 // what you typed, and only takes the saved value when you're NOT typing in it
 // (for example when a sync brings in an edit from your other device).
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 type TextFieldProps = {
   label: string;
@@ -16,10 +16,23 @@ type TextFieldProps = {
   multiline?: boolean;
   placeholder?: string;
   rows?: number;
+  // Optional earlier answers to offer as you type (a one-line box only),
+  // e.g. the time labels already used on the timeline.
+  suggestions?: string[];
 };
 
-export default function TextField({ label, value, onSave, multiline, placeholder, rows = 3 }: TextFieldProps) {
+export default function TextField({
+  label,
+  value,
+  onSave,
+  multiline,
+  placeholder,
+  rows = 3,
+  suggestions,
+}: TextFieldProps) {
   const [text, setText] = useState(value);
+  // A unique id that links the box to its list of suggestions.
+  const listId = useId();
   const focused = useRef(false);
 
   // Take in outside changes, but never while you're typing in this box.
@@ -45,7 +58,19 @@ export default function TextField({ label, value, onSave, multiline, placeholder
   return (
     <label className="field">
       <span>{label}</span>
-      {multiline ? <textarea rows={rows} {...shared} /> : <input {...shared} />}
+      {multiline ? (
+        <textarea rows={rows} {...shared} />
+      ) : (
+        <input {...shared} list={suggestions?.length ? listId : undefined} />
+      )}
+      {/* The browser shows these under the box as you type */}
+      {suggestions?.length ? (
+        <datalist id={listId}>
+          {suggestions.map((suggestion) => (
+            <option key={suggestion} value={suggestion} />
+          ))}
+        </datalist>
+      ) : null}
     </label>
   );
 }
