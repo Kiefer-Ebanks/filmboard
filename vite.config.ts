@@ -54,6 +54,26 @@ export default defineConfig({
       workbox: {
         // Cache every built file, including fonts and icons, on install.
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2}"],
+        // ...except optional extras of the mood board's drawing library that
+        // most people never use: its diagram-from-text tool (mermaid and
+        // friends, several MB) and its menus in other languages. They're
+        // fetched the first time they're needed and then kept (see
+        // runtimeCaching below), so the first download stays small.
+        globIgnores: [
+          "**/*{mermaid,katex,cytoscape,Diagram,diagram-,dagre,cose-bilkent,railroad,swimlanes,wardley,cynefin,d3-scale}*",
+          "**/assets/!(en)-[A-Z][A-Z]-*.js", // translations, e.g. fr-FR-xxxx.js (English is kept)
+          "**/assets/{kaa,kab-KAB}-*.js",
+        ],
+        // Anything in /assets/ that wasn't stored up front is stored the first
+        // time it's used. Built files never change (their names include a
+        // fingerprint of their contents), so a stored copy is always right.
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith("/assets/"),
+            handler: "CacheFirst",
+            options: { cacheName: "filmboard-extras", expiration: { maxEntries: 300 } },
+          },
+        ],
         // Any page URL (e.g. /ideas/abc/timeline) opens index.html from the cache,
         // and React Router then shows the right screen. This is what makes deep
         // links work offline.
