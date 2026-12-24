@@ -165,10 +165,11 @@ export function compareLines<T>(before: T[], after: T[], key: (item: T) => strin
       changes.push({ kind: "same", item: after[j] });
       i++;
       j++;
-    } else if (j < b.length && (i === a.length || shared[i][j + 1] >= shared[i + 1][j])) {
-      changes.push({ kind: "added", item: after[j++] });
-    } else {
+    } else if (i < a.length && (j === b.length || shared[i + 1][j] >= shared[i][j + 1])) {
+      // (Removed lines come before the lines that replaced them.)
       changes.push({ kind: "removed", item: before[i++] });
+    } else {
+      changes.push({ kind: "added", item: after[j++] });
     }
   }
   return changes;

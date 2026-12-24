@@ -10,6 +10,11 @@ describe("compareLines", () => {
     expect(changes.map((c) => `${c.kind[0]}${c.item}`)).toEqual(["sa", "rb", "sc", "ax", "sd"]);
   });
 
+  it("puts removed lines before the ones that replaced them", () => {
+    const changes = compareLines(["a", "old", "z"], ["a", "new", "z"], (s) => s);
+    expect(changes.map((c) => `${c.kind[0]}${c.item}`)).toEqual(["sa", "rold", "anew", "sz"]);
+  });
+
   it("handles empty sides", () => {
     expect(compareLines([], ["a"], (s) => s)).toEqual([{ kind: "added", item: "a" }]);
     expect(compareLines(["a"], [], (s) => s)).toEqual([{ kind: "removed", item: "a" }]);
