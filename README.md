@@ -78,6 +78,7 @@ Some phases add a new file to `supabase/migrations/`. Run it in the Supabase SQL
 | `20261224010000_event_side.sql` | 2 | which side of the timeline's line each event sits on |
 | `20261224020000_phase3_cast_relationships.sql` | 3 | characters, who's in each event, relationship lines and their changes |
 | `20261224030000_phase4_scenes.sql` | 4 | scenes, locations, threads (subplots) and scene pictures; threads on events |
+| `20261224040000_phase5_scripts.sql` | 5 | scene drafts (screenplay lines or prose), and which draft counts |
 
 ## One-time setup: Vercel (hosting)
 

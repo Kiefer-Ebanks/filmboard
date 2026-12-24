@@ -187,6 +187,7 @@ export type Scene = SyncedRecord & {
   characterIds: string[]; // who's in it
   eventIds: string[]; // the timeline events it shows
   threadIds: string[]; // the threads (subplots) it belongs to
+  scriptId: string | null; // which of its drafts counts (phase 5); null = the first one
 };
 
 // Inside, outside, or both: the first part of a screenplay scene heading.
@@ -224,6 +225,39 @@ export type ScenePicture = SyncedRecord & {
   caption: string;
 };
 
+// ---------------------------------------------------------------------------
+// Phase 5: scripts and drafts
+// ---------------------------------------------------------------------------
+
+// The kinds of screenplay line, as screenwriting apps name them.
+export type ScriptLineType = "heading" | "action" | "character" | "parenthetical" | "dialogue" | "transition" | "note";
+
+// One line of a screenplay. A "character" line names who speaks the
+// dialogue under it: characterId points at a member of the cast, and text
+// keeps their name as it was typed (so a line still reads right if the
+// character is later deleted).
+export type ScriptLine = {
+  id: string; // made on the device, so the editor can keep track of each line
+  type: ScriptLineType;
+  text: string;
+  characterId: string | null; // only on "character" lines
+};
+
+// One draft of a scene's writing. Films use `lines` (a screenplay); short
+// stories use `prose` (plain paragraphs). A scene can have several drafts
+// side by side; the scene's scriptId says which one counts.
+//
+// The lines are stored inside the draft rather than as records of their
+// own, so a whole draft saves and syncs as one piece.
+export type Script = SyncedRecord & {
+  ideaId: string;
+  sceneId: string;
+  position: number; // order of the drafts on the scene
+  title: string; // e.g. "Draft 1", "Shorter version"
+  lines: ScriptLine[];
+  prose: string;
+};
+
 // One waiting change in the outbox. When you edit something we save the record
 // AND add an entry here. Sync sends everything in the outbox to the cloud, then
 // clears it. If you're offline the entries simply wait.
@@ -256,6 +290,7 @@ export const SYNCED_TABLES = [
   "threads",
   "scenes",
   "scene_pictures", // after scenes, which they point at
+  "scripts", // phase 5; also after scenes
 ] as const;
 export type SyncedTableName = (typeof SYNCED_TABLES)[number];
 
@@ -275,6 +310,7 @@ class FilmBoardDB extends Dexie {
   threads!: EntityTable<Thread, "id">;
   scenes!: EntityTable<Scene, "id">;
   scene_pictures!: EntityTable<ScenePicture, "id">;
+  scripts!: EntityTable<Script, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
 
@@ -370,6 +406,19 @@ class FilmBoardDB extends Dexie {
           .toCollection()
           .modify((event) => {
             event.threadIds ??= [];
+          }),
+      );
+
+    // Schema version 8 (phase 5): scripts and drafts. Scenes saved before
+    // get no chosen draft (so their first draft counts).
+    this.version(8)
+      .stores({ scripts: "id, ideaId, sceneId, updatedAt" })
+      .upgrade((tx) =>
+        tx
+          .table("scenes")
+          .toCollection()
+          .modify((scene) => {
+            scene.scriptId ??= null;
           }),
       );
   }

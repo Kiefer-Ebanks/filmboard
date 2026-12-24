@@ -6,14 +6,17 @@
 //   - the roadmap beat it's filed under, and the timeline events it shows;
 //   - the threads (subplots) it belongs to;
 //   - reference pictures: sketches from the sketch pad, or photos.
-// The script (or prose draft, for a short story) joins this page in phase 5.
+// The "Script" tab (or "Draft", for a short story) is where the scene is
+// written: see SceneWriting.tsx. Which tab is open is kept in the address
+// (?tab=write), so the back button and links work.
 //
 // Every field saves as you change it.
 
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Portrait from "../components/Portrait.tsx";
 import PremiseStrip from "../components/PremiseStrip.tsx";
+import SceneWriting from "../components/SceneWriting.tsx";
 import Sheet from "../components/Sheet.tsx";
 import SketchPad from "../components/SketchPad.tsx";
 import TextField from "../components/TextField.tsx";
@@ -57,6 +60,8 @@ export default function ScenePage() {
   const [newPlace, setNewPlace] = useState<string | null>(null); // typing a new location's name
   const [sketching, setSketching] = useState<ScenePicture | "new" | null>(null);
   const [viewing, setViewing] = useState<string | null>(null); // picture shown large
+  const [params, setParams] = useSearchParams();
+  const writing = params.get("tab") === "write";
 
   if (
     idea === undefined ||
@@ -99,258 +104,279 @@ export default function ScenePage() {
         ← All scenes
       </Link>
 
-      <div className="card stack">
-        {heading ? <p className="scene-heading big">{heading}</p> : null}
-        <TextField label="Title" value={scene.title} onSave={(title) => updateScene(scene.id, { title })} />
-
-        <fieldset className="field">
-          <legend>Status</legend>
-          <div className="segmented wrap">
-            {SCENE_STATUSES.map(({ status, label }) => (
-              <button
-                key={status}
-                type="button"
-                className={scene.status === status ? "segment selected" : "segment"}
-                aria-pressed={scene.status === status}
-                onClick={() => updateScene(scene.id, { status })}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+      {/* Two tabs: the scene's details, and writing it */}
+      <div className="segmented scene-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!writing}
+          className={writing ? "segment" : "segment selected"}
+          onClick={() => setParams({}, { replace: true })}
+        >
+          Details
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={writing}
+          className={writing ? "segment selected" : "segment"}
+          onClick={() => setParams({ tab: "write" }, { replace: true })}
+        >
+          {idea.format === "short_story" ? "Draft" : "Script"}
+        </button>
       </div>
 
-      {/* ---- Where and when: builds the scene heading ---- */}
-      <div className="card stack">
-        <h2 className="card-title">Where and when</h2>
-        <label className="field">
-          <span>Location</span>
-          {newPlace === null ? (
-            <select
-              className="input"
-              value={scene.locationId ?? ""}
-              onChange={(e) => {
-                if (e.target.value === "+new") setNewPlace("");
-                else updateScene(scene.id, { locationId: e.target.value || null });
-              }}
-            >
-              <option value="">No location yet</option>
-              {locations.map((place) => (
-                <option key={place.id} value={place.id}>
-                  {place.setting}. {place.name}
-                </option>
-              ))}
-              <option value="+new">+ New location…</option>
-            </select>
-          ) : (
-            <span className="rel-pick">
-              <input
-                className="input"
-                autoFocus
-                value={newPlace}
-                placeholder="e.g. Lifeguard tower"
-                onChange={(e) => setNewPlace(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && addPlace()}
-              />
-              <button type="button" className="button button-primary" onClick={addPlace}>
-                Add
-              </button>
-            </span>
-          )}
-        </label>
-        {location ? (
-          <p className="muted small">
-            {location.setting === "INT" ? "Inside" : location.setting === "EXT" ? "Outside" : "Inside and outside"}.
-            Change it, or add a photo, under <Link to={`/ideas/${idea.id}/scenes/locations`}>Locations</Link>.
-          </p>
-        ) : null}
-        <TextField
-          label="Time of day"
-          value={scene.timeOfDay}
-          placeholder="DAY, NIGHT, CONTINUOUS…"
-          suggestions={TIMES_OF_DAY}
-          onSave={(timeOfDay) => updateScene(scene.id, { timeOfDay })}
-        />
-      </div>
+      {writing ? (
+        <SceneWriting idea={idea} scene={scene} heading={heading} cast={cast} pictures={pictures} />
+      ) : (
+        <>
+          <div className="card stack">
+            {heading ? <p className="scene-heading big">{heading}</p> : null}
+            <TextField label="Title" value={scene.title} onSave={(title) => updateScene(scene.id, { title })} />
 
-      {/* ---- What happens ---- */}
-      <div className="card stack">
-        <TextField
-          label="What happens"
-          multiline
-          rows={4}
-          value={scene.summary}
-          onSave={(summary) => updateScene(scene.id, { summary })}
-        />
-        <TextField
-          label="Why it matters"
-          multiline
-          value={scene.whyItMatters}
-          placeholder="How it moves the story or a character on"
-          onSave={(whyItMatters) => updateScene(scene.id, { whyItMatters })}
-        />
-      </div>
-
-      {/* ---- Who's in it ---- */}
-      <div className="card stack">
-        <h2 className="card-title">Who's in it</h2>
-        {cast.length === 0 ? (
-          <p className="muted small">
-            Add characters in the <Link to={`/ideas/${idea.id}/cast`}>cast</Link> first.
-          </p>
-        ) : (
-          <div className="cast-chips">
-            {cast.map((character) => {
-              const on = scene.characterIds.includes(character.id);
-              return (
-                <button
-                  key={character.id}
-                  type="button"
-                  className={`cast-chip ${on ? "selected" : ""}`}
-                  style={on ? { borderColor: character.color } : undefined}
-                  aria-pressed={on}
-                  onClick={() => toggleSceneLink(scene.id, "characterIds", character.id)}
-                >
-                  <Portrait character={character} size={22} />
-                  {character.name}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* ---- Where it sits in the story ---- */}
-      <div className="card stack">
-        <h2 className="card-title">Where it sits in the story</h2>
-        <label className="field">
-          <span>Roadmap beat</span>
-          <select
-            className="input"
-            value={scene.beatId ?? ""}
-            onChange={(e) => updateScene(scene.id, { beatId: e.target.value || null })}
-          >
-            <option value="">Not filed under a beat</option>
-            {acts.map((group) => (
-              <optgroup key={group.act} label={group.act}>
-                {group.beats.map((beat) => (
-                  <option key={beat.id} value={beat.id}>
-                    {beat.title}
-                  </option>
+            <fieldset className="field">
+              <legend>Status</legend>
+              <div className="segmented wrap">
+                {SCENE_STATUSES.map(({ status, label }) => (
+                  <button
+                    key={status}
+                    type="button"
+                    className={scene.status === status ? "segment selected" : "segment"}
+                    aria-pressed={scene.status === status}
+                    onClick={() => updateScene(scene.id, { status })}
+                  >
+                    {label}
+                  </button>
                 ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-
-        <span className="rel-label">Timeline events it shows</span>
-        {events.length === 0 ? (
-          <p className="muted small">
-            Add events on the <Link to={`/ideas/${idea.id}/timeline`}>timeline</Link> to link them here.
-          </p>
-        ) : (
-          <div className="cast-chips">
-            {events.map((event) => {
-              const on = scene.eventIds.includes(event.id);
-              return (
-                <button
-                  key={event.id}
-                  type="button"
-                  className={`cast-chip ${on ? "selected" : ""}`}
-                  aria-pressed={on}
-                  onClick={() => toggleSceneLink(scene.id, "eventIds", event.id)}
-                >
-                  {event.storyTime ? <span className="tl-time">{event.storyTime}</span> : null}
-                  {event.title}
-                </button>
-              );
-            })}
+              </div>
+            </fieldset>
           </div>
-        )}
 
-        <span className="rel-label">Threads</span>
-        {threads.length === 0 ? (
-          <p className="muted small">
-            Add <Link to={`/ideas/${idea.id}/scenes/threads`}>threads</Link> (A-story, B-story…) to tag scenes with
-            them.
-          </p>
-        ) : (
-          <div className="cast-chips">
-            {threads.map((thread) => {
-              const on = scene.threadIds.includes(thread.id);
-              return (
-                <button
-                  key={thread.id}
-                  type="button"
-                  className={`cast-chip ${on ? "selected" : ""}`}
-                  style={on ? { borderColor: thread.color } : undefined}
-                  aria-pressed={on}
-                  onClick={() => toggleSceneLink(scene.id, "threadIds", thread.id)}
+          {/* ---- Where and when: builds the scene heading ---- */}
+          <div className="card stack">
+            <h2 className="card-title">Where and when</h2>
+            <label className="field">
+              <span>Location</span>
+              {newPlace === null ? (
+                <select
+                  className="input"
+                  value={scene.locationId ?? ""}
+                  onChange={(e) => {
+                    if (e.target.value === "+new") setNewPlace("");
+                    else updateScene(scene.id, { locationId: e.target.value || null });
+                  }}
                 >
-                  <span className="thread-dot" style={{ background: thread.color }} />
-                  {thread.name}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* ---- Reference pictures ---- */}
-      <div className="card stack">
-        <h2 className="card-title">References</h2>
-        {pictures.length > 0 ? (
-          <ul className="picture-grid">
-            {pictures.map((picture) => (
-              <li key={picture.id}>
-                <button type="button" className="picture-thumb" onClick={() => setViewing(picture.id)}>
-                  <img src={picture.image} alt={picture.caption || "Reference picture"} />
-                  {picture.caption ? <span className="small">{picture.caption}</span> : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted small">Sketch a frame, or add photos for the look of this scene.</p>
-        )}
-        <div className="button-row">
-          <button type="button" className="button" onClick={() => setSketching("new")}>
-            Draw a sketch
-          </button>
-          <label className="button">
-            Add a photo
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                e.target.value = ""; // so picking the same photo again still works
-                if (file) await addScenePicture(idea.id, scene.id, await shrunkPhoto(file));
-              }}
+                  <option value="">No location yet</option>
+                  {locations.map((place) => (
+                    <option key={place.id} value={place.id}>
+                      {place.setting}. {place.name}
+                    </option>
+                  ))}
+                  <option value="+new">+ New location…</option>
+                </select>
+              ) : (
+                <span className="rel-pick">
+                  <input
+                    className="input"
+                    autoFocus
+                    value={newPlace}
+                    placeholder="e.g. Lifeguard tower"
+                    onChange={(e) => setNewPlace(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && addPlace()}
+                  />
+                  <button type="button" className="button button-primary" onClick={addPlace}>
+                    Add
+                  </button>
+                </span>
+              )}
+            </label>
+            {location ? (
+              <p className="muted small">
+                {location.setting === "INT" ? "Inside" : location.setting === "EXT" ? "Outside" : "Inside and outside"}.
+                Change it, or add a photo, under <Link to={`/ideas/${idea.id}/scenes/locations`}>Locations</Link>.
+              </p>
+            ) : null}
+            <TextField
+              label="Time of day"
+              value={scene.timeOfDay}
+              placeholder="DAY, NIGHT, CONTINUOUS…"
+              suggestions={TIMES_OF_DAY}
+              onSave={(timeOfDay) => updateScene(scene.id, { timeOfDay })}
             />
-          </label>
-        </div>
-      </div>
+          </div>
 
-      <div className="card stack">
-        <h2 className="card-title">{idea.format === "short_story" ? "Draft" : "Script"}</h2>
-        <p className="muted small">
-          Writing the {idea.format === "short_story" ? "prose draft" : "script"} for this scene comes in the next phase.
-        </p>
-      </div>
+          {/* ---- What happens ---- */}
+          <div className="card stack">
+            <TextField
+              label="What happens"
+              multiline
+              rows={4}
+              value={scene.summary}
+              onSave={(summary) => updateScene(scene.id, { summary })}
+            />
+            <TextField
+              label="Why it matters"
+              multiline
+              value={scene.whyItMatters}
+              placeholder="How it moves the story or a character on"
+              onSave={(whyItMatters) => updateScene(scene.id, { whyItMatters })}
+            />
+          </div>
 
-      <button
-        type="button"
-        className="button button-danger"
-        onClick={async () => {
-          await deleteScene(scene.id);
-          navigate(back);
-        }}
-      >
-        Delete this scene
-      </button>
+          {/* ---- Who's in it ---- */}
+          <div className="card stack">
+            <h2 className="card-title">Who's in it</h2>
+            {cast.length === 0 ? (
+              <p className="muted small">
+                Add characters in the <Link to={`/ideas/${idea.id}/cast`}>cast</Link> first.
+              </p>
+            ) : (
+              <div className="cast-chips">
+                {cast.map((character) => {
+                  const on = scene.characterIds.includes(character.id);
+                  return (
+                    <button
+                      key={character.id}
+                      type="button"
+                      className={`cast-chip ${on ? "selected" : ""}`}
+                      style={on ? { borderColor: character.color } : undefined}
+                      aria-pressed={on}
+                      onClick={() => toggleSceneLink(scene.id, "characterIds", character.id)}
+                    >
+                      <Portrait character={character} size={22} />
+                      {character.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* ---- Where it sits in the story ---- */}
+          <div className="card stack">
+            <h2 className="card-title">Where it sits in the story</h2>
+            <label className="field">
+              <span>Roadmap beat</span>
+              <select
+                className="input"
+                value={scene.beatId ?? ""}
+                onChange={(e) => updateScene(scene.id, { beatId: e.target.value || null })}
+              >
+                <option value="">Not filed under a beat</option>
+                {acts.map((group) => (
+                  <optgroup key={group.act} label={group.act}>
+                    {group.beats.map((beat) => (
+                      <option key={beat.id} value={beat.id}>
+                        {beat.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+
+            <span className="rel-label">Timeline events it shows</span>
+            {events.length === 0 ? (
+              <p className="muted small">
+                Add events on the <Link to={`/ideas/${idea.id}/timeline`}>timeline</Link> to link them here.
+              </p>
+            ) : (
+              <div className="cast-chips">
+                {events.map((event) => {
+                  const on = scene.eventIds.includes(event.id);
+                  return (
+                    <button
+                      key={event.id}
+                      type="button"
+                      className={`cast-chip ${on ? "selected" : ""}`}
+                      aria-pressed={on}
+                      onClick={() => toggleSceneLink(scene.id, "eventIds", event.id)}
+                    >
+                      {event.storyTime ? <span className="tl-time">{event.storyTime}</span> : null}
+                      {event.title}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <span className="rel-label">Threads</span>
+            {threads.length === 0 ? (
+              <p className="muted small">
+                Add <Link to={`/ideas/${idea.id}/scenes/threads`}>threads</Link> (A-story, B-story…) to tag scenes with
+                them.
+              </p>
+            ) : (
+              <div className="cast-chips">
+                {threads.map((thread) => {
+                  const on = scene.threadIds.includes(thread.id);
+                  return (
+                    <button
+                      key={thread.id}
+                      type="button"
+                      className={`cast-chip ${on ? "selected" : ""}`}
+                      style={on ? { borderColor: thread.color } : undefined}
+                      aria-pressed={on}
+                      onClick={() => toggleSceneLink(scene.id, "threadIds", thread.id)}
+                    >
+                      <span className="thread-dot" style={{ background: thread.color }} />
+                      {thread.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* ---- Reference pictures ---- */}
+          <div className="card stack">
+            <h2 className="card-title">References</h2>
+            {pictures.length > 0 ? (
+              <ul className="picture-grid">
+                {pictures.map((picture) => (
+                  <li key={picture.id}>
+                    <button type="button" className="picture-thumb" onClick={() => setViewing(picture.id)}>
+                      <img src={picture.image} alt={picture.caption || "Reference picture"} />
+                      {picture.caption ? <span className="small">{picture.caption}</span> : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted small">Sketch a frame, or add photos for the look of this scene.</p>
+            )}
+            <div className="button-row">
+              <button type="button" className="button" onClick={() => setSketching("new")}>
+                Draw a sketch
+              </button>
+              <label className="button">
+                Add a photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = ""; // so picking the same photo again still works
+                    if (file) await addScenePicture(idea.id, scene.id, await shrunkPhoto(file));
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="button button-danger"
+            onClick={async () => {
+              await deleteScene(scene.id);
+              navigate(back);
+            }}
+          >
+            Delete this scene
+          </button>
+        </>
+      )}
 
       {/* Draw a new sketch, or keep drawing on one */}
       <Sheet open={sketching !== null} onClose={() => setSketching(null)} title="Sketch">

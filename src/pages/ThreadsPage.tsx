@@ -37,7 +37,7 @@ export default function ThreadsPage() {
     <section className="page">
       <PremiseStrip idea={idea} />
       <h1 className="page-title on-paper">Scenes</h1>
-      <SceneNav ideaId={idea.id} />
+      <SceneNav ideaId={idea.id} story={idea.format === "short_story"} />
 
       {threads.length === 0 ? (
         <div className="card">

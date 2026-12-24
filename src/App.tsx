@@ -39,6 +39,7 @@ import ScenePage from "./pages/ScenePage.tsx";
 import ScenesPage from "./pages/ScenesPage.tsx";
 import StoryOrderPage from "./pages/StoryOrderPage.tsx";
 import ThreadsPage from "./pages/ThreadsPage.tsx";
+import WholeScriptPage from "./pages/WholeScriptPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 import SharePage from "./pages/SharePage.tsx";
 import TimelinePage from "./pages/TimelinePage.tsx";
@@ -85,13 +86,14 @@ export default function App() {
                     <Route path="relationships" element={<RelationshipsPage />} />
                   </Route>
                 ) : s.path === "scenes" ? (
-                  // Scenes: the corkboard, one page per scene, and three more views.
+                  // Scenes: the corkboard, one page per scene, and four more views.
                   <Route key="scenes" path="scenes">
                     <Route index element={<ScenesPage />} />
                     <Route path="s/:sceneId" element={<ScenePage />} />
                     <Route path="order" element={<StoryOrderPage />} />
                     <Route path="locations" element={<LocationsPage />} />
                     <Route path="threads" element={<ThreadsPage />} />
+                    <Route path="script" element={<WholeScriptPage />} />
                   </Route>
                 ) : (
                   <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />

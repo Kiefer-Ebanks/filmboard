@@ -90,6 +90,11 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
   };
   const live = <T extends SyncedRecord>(records: T[]) => records.filter((record) => record.deleted === 0);
   const relink = (oldId: string) => newIds.get(oldId) ?? oldId;
+  // For a link to a record that's copied later: picks its new id early.
+  const relinkAhead = (oldId: string) => {
+    if (!newIds.has(oldId)) newIds.set(oldId, newId());
+    return newIds.get(oldId)!;
+  };
 
   // Order matters: a record is copied after the ones it points at.
   await copyAll("beats", live(await db.beats.where("ideaId").equals(id).toArray()));
@@ -124,6 +129,12 @@ export async function duplicateIdea(id: string): Promise<Idea | undefined> {
     characterIds: scene.characterIds.map(relink),
     eventIds: scene.eventIds.map(relink),
     threadIds: scene.threadIds.map(relink),
+    // The chosen draft is copied below, so it gets its new id from newIds
+    // (picked now, before the drafts are saved).
+    scriptId: scene.scriptId ? relinkAhead(scene.scriptId) : null,
+  }));
+  await copyAll("scripts", live(await db.scripts.where("ideaId").equals(id).toArray()), (script) => ({
+    sceneId: relink(script.sceneId),
   }));
   await copyAll("scene_pictures", live(await db.scene_pictures.where("ideaId").equals(id).toArray()), (picture) => ({
     sceneId: relink(picture.sceneId),

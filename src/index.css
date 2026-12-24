@@ -2278,3 +2278,307 @@ select.input {
 .beat-scenes.none {
   color: #9a5a00;
 }
+
+/* ---- Writing a scene (components/SceneWriting.tsx, ScriptEditor.tsx) ---- */
+
+.scene-tabs {
+  margin-bottom: var(--space-1);
+}
+
+/* Desktop: the page, with the scene at a glance beside it. Phone: stacked. */
+.writing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.writing-side {
+  position: sticky;
+  top: var(--space-4);
+}
+
+.writing-pictures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.writing-pictures img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 899px) {
+  .writing {
+    grid-template-columns: 1fr;
+  }
+  .writing-side {
+    position: static;
+  }
+}
+
+.draft-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.draft-counts {
+  margin-left: var(--space-1);
+  color: var(--accent);
+}
+
+.draft-settings summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: var(--space-2) 0;
+}
+
+/* The screenplay page: white, Courier, laid out like a real script.
+   Widths follow the usual page: action runs the full width; dialogue sits
+   about a sixth in; character names further in; transitions on the right. */
+.script-page {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 3px rgba(25, 35, 55, 0.06);
+  padding: var(--space-5) clamp(var(--space-3), 6%, 64px) 40vh; /* room at the bottom to keep writing */
+  font-family: "Courier Prime", "Courier New", Courier, monospace;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.sl textarea,
+.sl-text {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 1px 4px;
+  margin: 0;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  border-radius: 4px;
+}
+
+.sl textarea:focus {
+  outline: none;
+  background: var(--accent-soft);
+}
+
+.sl-heading {
+  margin-top: 1.2em;
+}
+
+.sl-heading textarea,
+.sl-heading .sl-text {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sl-action {
+  margin-top: 0.9em;
+}
+
+.sl-character {
+  margin: 0.9em 0 0 37%;
+}
+
+.sl-character textarea,
+.sl-character .sl-text {
+  text-transform: uppercase;
+}
+
+.sl-parenthetical {
+  margin: 0 27% 0 26%;
+}
+
+.sl-dialogue {
+  margin: 0 17% 0 17%;
+}
+
+.sl-transition {
+  margin-top: 0.9em;
+}
+
+.sl-transition textarea,
+.sl-transition .sl-text {
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.sl-note {
+  margin-top: 0.9em;
+}
+
+.sl-note textarea,
+.sl-note .sl-text {
+  color: #7a6a00;
+  background: #fff8d6;
+  font-style: italic;
+}
+
+.script-page .sl:first-child {
+  margin-top: 0;
+}
+
+/* On a phone the margins shrink, so the words still fit. */
+@media (max-width: 899px) {
+  .script-page {
+    font-size: 14px;
+  }
+  .sl-character {
+    margin-left: 28%;
+  }
+  .sl-dialogue {
+    margin: 0 6% 0 10%;
+  }
+  .sl-parenthetical {
+    margin: 0 12% 0 18%;
+  }
+}
+
+/* The toolbar for the line you're on. Desktop: stuck to the bottom of the
+   window. Phone: fixed just above the keyboard (its bottom is set in code). */
+.script-toolbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 -4px 16px rgba(25, 35, 55, 0.1);
+}
+
+@media (max-width: 899px) {
+  .script-toolbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  }
+}
+
+.script-types,
+.script-speakers {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.script-types .segment {
+  flex-shrink: 0;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+.script-speakers .cast-chip {
+  flex-shrink: 0;
+}
+
+.cast-chip.not-in-scene {
+  border-style: dashed;
+}
+
+.script-help {
+  text-align: center;
+}
+
+.prose-page .textarea {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.7;
+  min-height: 50vh;
+}
+
+/* ---- The whole script / manuscript (pages/WholeScriptPage.tsx) ---- */
+
+.whole-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sl-text {
+  white-space: pre-wrap;
+}
+
+/* The label above each scene: not part of the script, just a way in. */
+.whole-label {
+  display: block;
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.whole-scene:first-child .whole-label {
+  margin-top: 0;
+}
+
+.whole-page.script-page {
+  padding-bottom: var(--space-5);
+}
+
+.prose-whole {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) clamp(var(--space-3), 8%, 80px);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.prose-whole p {
+  margin: 0;
+  text-indent: 2em;
+}
+
+/* "#" between scenes, as in a manuscript */
+.prose-whole .whole-scene + .whole-scene::before {
+  content: "#";
+  display: block;
+  text-align: center;
+  margin-top: var(--space-4);
+}
+
+/* Two drafts side by side (desktop); stacked on a phone. */
+.writing.comparing {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.writing-compare {
+  position: sticky;
+  top: var(--space-4);
+}
+
+@media (max-width: 899px) {
+  .writing.comparing {
+    grid-template-columns: 1fr;
+  }
+  .writing-compare {
+    position: static;
+  }
+}
+
+.compare-pick {
+  width: auto;
+}
+
+/* The scene's name at the top of its writing tab */
+.writing-title {
+  margin: 0;
+  font-size: 20px;
+}
