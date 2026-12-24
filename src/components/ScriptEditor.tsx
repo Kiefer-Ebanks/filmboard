@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createCharacter } from "../data/characters.ts";
-import type { Character, Scene, Script, ScriptLine, ScriptLineType } from "../data/db.ts";
+import type { Character, RevisionNote, Scene, Script, ScriptLine, ScriptLineType } from "../data/db.ts";
 import { addSceneLink } from "../data/scenes.ts";
 import {
   cycleType,
@@ -73,13 +73,13 @@ export default function ScriptEditor({
   script,
   scene,
   cast,
-  notedLineIds,
+  lineNotes,
   onNote,
 }: {
   script: Script;
   scene: Scene;
   cast: Character[];
-  notedLineIds?: Set<string>; // lines with a revision note on them get a mark in the margin
+  lineNotes?: Map<string, RevisionNote[]>; // open fix notes by line id: those lines are highlighted
   onNote?: (line: ScriptLine) => void; // "Note" in the toolbar: write a revision note on this line
 }) {
   const [lines, setLines] = useState<ScriptLine[]>(script.lines.length ? script.lines : [newLine("action")]);
@@ -229,7 +229,7 @@ export default function ScriptEditor({
         {lines.map((line, at) => (
           <div
             key={line.id}
-            className={`sl sl-${line.type} ${line.id === active ? "active" : ""} ${notedLineIds?.has(line.id) ? "has-note" : ""}`}
+            className={`sl sl-${line.type} ${line.id === active ? "active" : ""} ${lineNotes?.has(line.id) ? "has-note" : ""}`}
           >
             <textarea
               ref={(box) => {
@@ -268,6 +268,28 @@ export default function ScriptEditor({
       {/* The toolbar for the line you're on. On a phone it sits above the keyboard. */}
       {current ? (
         <div className="script-toolbar" style={{ bottom: keyboard }} onMouseDown={keepFocus}>
+          {/* Fix notes: what's noted on this line, and a button to add one.
+              Kept apart from the line types, since a note isn't part of the script. */}
+          {onNote ? (
+            <div className="script-notes">
+              <div className="script-notes-text small">
+                {(lineNotes?.get(current.id) ?? []).map((note) => (
+                  <div key={note.id}>✎ {note.text}</div>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="button script-note-button"
+                onMouseDown={keepFocus}
+                onClick={() => {
+                  flush(); // the line must be saved for the note to point at it
+                  onNote(current);
+                }}
+              >
+                ✎ Add fix note
+              </button>
+            </div>
+          ) : null}
           {current.type === "character" ? (
             <div className="script-speakers">
               {[...inScene, ...others].filter(filter).map((character) => (
@@ -319,20 +341,6 @@ export default function ScriptEditor({
                 {short}
               </button>
             ))}
-            {onNote ? (
-              // A revision note on this line ("too on the nose")
-              <button
-                type="button"
-                className="segment script-note-button"
-                onMouseDown={keepFocus}
-                onClick={() => {
-                  flush(); // the line must be saved for the note to point at it
-                  onNote(current);
-                }}
-              >
-                ✎ Fix note
-              </button>
-            ) : null}
           </div>
         </div>
       ) : (
