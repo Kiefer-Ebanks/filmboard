@@ -4,11 +4,13 @@
 
 import { Link, NavLink } from "react-router-dom";
 import Icon from "../components/Icon.tsx";
+import { useIdea } from "../data/ideas.ts";
 import { useInboxCount } from "../data/notes.ts";
 import { IDEA_SECTIONS } from "./sections.ts";
 
 export default function Sidebar({ ideaId }: { ideaId?: string }) {
   const inboxCount = useInboxCount(); // notes waiting to be filed
+  const idea = useIdea(ideaId); // to leave out film-only sections for a short story
   return (
     <aside className="sidebar">
       <Link to="/" className="sidebar-logo">
@@ -29,7 +31,7 @@ export default function Sidebar({ ideaId }: { ideaId?: string }) {
       {ideaId ? (
         <nav aria-label="Idea sections" className="sidebar-group">
           <p className="sidebar-heading">This idea</p>
-          {IDEA_SECTIONS.map((s) => (
+          {IDEA_SECTIONS.filter((s) => !s.filmOnly || idea?.format !== "short_story").map((s) => (
             <NavLink
               key={s.path}
               to={`/ideas/${ideaId}/${s.path}`}

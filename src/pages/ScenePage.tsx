@@ -7,8 +7,10 @@
 //   - the threads (subplots) it belongs to;
 //   - reference pictures: sketches from the sketch pad, or photos.
 // The "Script" tab (or "Draft", for a short story) is where the scene is
-// written: see SceneWriting.tsx. Which tab is open is kept in the address
-// (?tab=write), so the back button and links work.
+// written: see SceneWriting.tsx. Films also get a "Shots" tab, the scene's
+// shot list with storyboard frames: see SceneShots.tsx. Which tab is open
+// is kept in the address (?tab=write or ?tab=shots), so the back button
+// and links work.
 //
 // Every field saves as you change it.
 
@@ -16,6 +18,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Portrait from "../components/Portrait.tsx";
 import PremiseStrip from "../components/PremiseStrip.tsx";
+import SceneShots from "../components/SceneShots.tsx";
 import SceneWriting from "../components/SceneWriting.tsx";
 import Sheet from "../components/Sheet.tsx";
 import SketchPad from "../components/SketchPad.tsx";
@@ -42,6 +45,7 @@ import {
   useThreads,
 } from "../data/scenes.ts";
 import { shrunkPhoto } from "../lib/images.ts";
+import { createProp, useProps } from "../data/production.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
 
 const SKETCH_SIZE = 640; // saved size of a scene sketch, in pixels
@@ -61,7 +65,11 @@ export default function ScenePage() {
   const [sketching, setSketching] = useState<ScenePicture | "new" | null>(null);
   const [viewing, setViewing] = useState<string | null>(null); // picture shown large
   const [params, setParams] = useSearchParams();
-  const writing = params.get("tab") === "write";
+  const props = useProps(ideaId);
+  const [newProp, setNewProp] = useState("");
+  // Which tab is open: details, writing, or (films) the shot list.
+  const tab = params.get("tab") === "write" ? "write" : params.get("tab") === "shots" ? "shots" : "details";
+  const writing = tab === "write";
 
   if (
     idea === undefined ||
@@ -71,12 +79,14 @@ export default function ScenePage() {
     !events ||
     !locations ||
     !threads ||
-    pictures === undefined
+    pictures === undefined ||
+    !props
   ) {
     return null;
   }
   if (idea === null || scene === null || scene.ideaId !== idea.id) return <NotFoundPage />;
 
+  const film = idea.format !== "short_story";
   const location = locations.find((l) => l.id === scene.locationId);
   const heading = sceneHeading(scene, location);
   const shown = pictures.find((p) => p.id === viewing);
@@ -104,13 +114,13 @@ export default function ScenePage() {
         ← All scenes
       </Link>
 
-      {/* Two tabs: the scene's details, and writing it */}
+      {/* The tabs: the scene's details, writing it, and (films) its shots */}
       <div className="segmented scene-tabs" role="tablist">
         <button
           type="button"
           role="tab"
-          aria-selected={!writing}
-          className={writing ? "segment" : "segment selected"}
+          aria-selected={tab === "details"}
+          className={tab === "details" ? "segment selected" : "segment"}
           onClick={() => setParams({}, { replace: true })}
         >
           Details
@@ -122,12 +132,25 @@ export default function ScenePage() {
           className={writing ? "segment selected" : "segment"}
           onClick={() => setParams({ tab: "write" }, { replace: true })}
         >
-          {idea.format === "short_story" ? "Draft" : "Script"}
+          {film ? "Script" : "Draft"}
         </button>
+        {film ? (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "shots"}
+            className={tab === "shots" ? "segment selected" : "segment"}
+            onClick={() => setParams({ tab: "shots" }, { replace: true })}
+          >
+            Shots
+          </button>
+        ) : null}
       </div>
 
       {writing ? (
         <SceneWriting idea={idea} scene={scene} heading={heading} cast={cast} pictures={pictures} />
+      ) : tab === "shots" && film ? (
+        <SceneShots scene={scene} cast={cast.filter((c) => scene.characterIds.includes(c.id))} />
       ) : (
         <>
           <div className="card stack">
@@ -251,6 +274,54 @@ export default function ScenePage() {
               </div>
             )}
           </div>
+
+          {/* ---- Props it needs (films, for the production breakdown) ---- */}
+          {film ? (
+            <div className="card stack">
+              <h2 className="card-title">Props</h2>
+              {props.length > 0 ? (
+                <div className="cast-chips">
+                  {props.map((prop) => {
+                    const on = (scene.propIds ?? []).includes(prop.id);
+                    return (
+                      <button
+                        key={prop.id}
+                        type="button"
+                        className={`cast-chip ${on ? "selected" : ""}`}
+                        aria-pressed={on}
+                        onClick={() => toggleSceneLink(scene.id, "propIds", prop.id)}
+                      >
+                        {prop.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="muted small">Things someone uses or that matter on screen: a whistle, a letter, a car.</p>
+              )}
+              <form
+                className="button-row"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!newProp.trim()) return;
+                  const prop = await createProp(idea.id, newProp);
+                  await toggleSceneLink(scene.id, "propIds", prop.id);
+                  setNewProp("");
+                }}
+              >
+                <input
+                  className="input grow"
+                  value={newProp}
+                  placeholder="New prop"
+                  aria-label="New prop"
+                  onChange={(e) => setNewProp(e.target.value)}
+                />
+                <button type="submit" className="button" disabled={!newProp.trim()}>
+                  Add
+                </button>
+              </form>
+            </div>
+          ) : null}
 
           {/* ---- Where it sits in the story ---- */}
           <div className="card stack">

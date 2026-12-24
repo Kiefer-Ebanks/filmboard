@@ -33,6 +33,7 @@ import NewIdeaPage from "./pages/NewIdeaPage.tsx";
 import NewNotePage from "./pages/NewNotePage.tsx";
 import RelationshipsPage from "./pages/RelationshipsPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
+import ProductionPage from "./pages/ProductionPage.tsx";
 import RevisionsPage from "./pages/RevisionsPage.tsx";
 import RoadmapPage from "./pages/RoadmapPage.tsx";
 import LocationsPage from "./pages/LocationsPage.tsx";
@@ -76,6 +77,8 @@ export default function App() {
                   <Route key="roadmap" path="roadmap" element={<RoadmapPage />} />
                 ) : s.path === "timeline" ? (
                   <Route key="timeline" path="timeline" element={<TimelinePage />} />
+                ) : s.path === "production" ? (
+                  <Route key="production" path="production" element={<ProductionPage />} />
                 ) : s.path === "revisions" ? (
                   <Route key="revisions" path="revisions" element={<RevisionsPage />} />
                 ) : s.path === "mood" ? (

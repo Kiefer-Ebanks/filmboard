@@ -19,6 +19,7 @@ const PATHS = {
   scenes: "M3 6h18v12H3zM3 10h18M8 6v4M13 6v4M18 6v4",
   mood: "M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15 8a1.5 1.5 0 1 0 0 .1", // a picture on a board
   revisions: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4M14 20h6", // a pencil, for the revision queue
+  production: "M4 9h16v11H4zM4 9l2-5 3 1-2 4M9 5l3 1-2 3M13 6l3 1-2 2M17 7l3 1-1 1", // a clapperboard
   cloud: "M7 18h10a4 4 0 0 0 0-8a6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18",
   cloudOff:
     "M7 18h10a4 4 0 0 0 1.5-.3M20.5 14.5A4 4 0 0 0 17 10a6 6 0 0 0-8.3-4.6M5.5 11.5A3.5 3.5 0 0 0 7 18M3 3l18 18",

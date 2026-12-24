@@ -188,6 +188,7 @@ export type Scene = SyncedRecord & {
   eventIds: string[]; // the timeline events it shows
   threadIds: string[]; // the threads (subplots) it belongs to
   scriptId: string | null; // which of its drafts counts (phase 5); null = the first one
+  propIds: string[]; // the props it needs (phase 7)
 };
 
 // Inside, outside, or both: the first part of a screenplay scene heading.
@@ -283,6 +284,34 @@ export type RevisionNote = SyncedRecord & {
   done: 0 | 1; // 1 = dealt with
 };
 
+// One shot in a scene's shot list (phase 7, films). Shots are numbered by
+// their order in the scene, 1, 2, 3..., unless you name them. Each can have a
+// storyboard frame, drawn on the sketch pad or a photo.
+export type Shot = SyncedRecord & {
+  ideaId: string;
+  sceneId: string;
+  position: number; // order within the scene
+  label: string; // your own name for the shot, e.g. "2" or "3B" ("" = numbered for you: 1, 2, 3...)
+  size: string; // shot size: "WS" wide, "MS" medium, "CU" close-up... or your own word
+  angle: string; // eye level, high, low, overhead...
+  movement: string; // static, pan, dolly, handheld...
+  lens: string; // e.g. "35mm" ("" = not set)
+  description: string; // what we see
+  characterIds: string[]; // who's in the shot
+  image: string; // the storyboard frame, "data:image/jpeg;base64,..." ("" = none yet)
+  strokes: unknown[]; // the frame's sketch strokes, to keep drawing on (empty for a photo)
+  done: 0 | 1; // 1 = filmed
+};
+
+// A prop the story needs (phase 7): a thing someone uses or that matters
+// on screen. Scenes list the props they need, for the breakdown.
+export type Prop = SyncedRecord & {
+  ideaId: string;
+  position: number;
+  name: string;
+  notes: string; // where it comes from, what it looks like...
+};
+
 // One waiting change in the outbox. When you edit something we save the record
 // AND add an entry here. Sync sends everything in the outbox to the cloud, then
 // clears it. If you're offline the entries simply wait.
@@ -318,6 +347,8 @@ export const SYNCED_TABLES = [
   "scripts", // phase 5; also after scenes
   "snapshots", // phase 6; after scenes
   "revision_notes",
+  "props", // phase 7; scenes point at props, but only through a list, so order doesn't matter
+  "shots", // after scenes
 ] as const;
 export type SyncedTableName = (typeof SYNCED_TABLES)[number];
 
@@ -340,6 +371,8 @@ class FilmBoardDB extends Dexie {
   scripts!: EntityTable<Script, "id">;
   snapshots!: EntityTable<Snapshot, "id">;
   revision_notes!: EntityTable<RevisionNote, "id">;
+  props!: EntityTable<Prop, "id">;
+  shots!: EntityTable<Shot, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
 
@@ -456,6 +489,22 @@ class FilmBoardDB extends Dexie {
       snapshots: "id, ideaId, scriptId, updatedAt",
       revision_notes: "id, ideaId, sceneId, updatedAt",
     });
+
+    // Schema version 10 (phase 7): shot lists and props. Scenes get an
+    // empty list of props.
+    this.version(10)
+      .stores({
+        shots: "id, ideaId, sceneId, updatedAt",
+        props: "id, ideaId, updatedAt",
+      })
+      .upgrade((tx) =>
+        tx
+          .table("scenes")
+          .toCollection()
+          .modify((scene) => {
+            scene.propIds ??= [];
+          }),
+      );
   }
 }
 

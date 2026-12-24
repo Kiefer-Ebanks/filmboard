@@ -166,6 +166,19 @@ export default function IdeaOverviewPage() {
         <p className="muted">Pictures, colours and words for the look and feel of the story.</p>
       </div>
 
+      {/* ---- Production pack (films; on a phone, this is the way in) ---- */}
+      {idea.format !== "short_story" ? (
+        <div className="card stack">
+          <div className="page-head">
+            <h2 className="card-title">Production</h2>
+            <Link to={`/ideas/${idea.id}/production`} className="button">
+              Open production
+            </Link>
+          </div>
+          <p className="muted">Shot lists, storyboards, props and breakdowns for the shoot.</p>
+        </div>
+      ) : null}
+
       {/* ---- Revisions: notes to fix and continuity checks (on a phone, this is the way in) ---- */}
       <div className="card stack">
         <div className="page-head">
