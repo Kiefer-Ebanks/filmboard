@@ -2837,3 +2837,9 @@ select.input {
   justify-content: center;
   flex-shrink: 0;
 }
+
+/* A storyboard frame's sketch pad: wide like the screen */
+.sketch-pad.sketch-pad-wide {
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+}

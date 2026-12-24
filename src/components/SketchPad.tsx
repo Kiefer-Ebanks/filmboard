@@ -1,7 +1,7 @@
 // File: SketchPad.tsx
 // A sketch pad for drawing with your finger (or mouse or pen): pens, an
 // eraser, sizes, a big Undo and Clear. Used for character portraits and
-// scene reference sketches.
+// scene reference sketches, and (wide, 16:9) for storyboard frames.
 //
 // Drawing uses perfect-freehand (free, MIT licence), which turns the points
 // your finger passes through into a smooth, natural-looking stroke. Phones
@@ -18,7 +18,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from
 // size. colour "eraser" rubs out what's under it.
 type Stroke = { points: [number, number, number][]; color: string; size: number };
 
-const CANVAS_SIZE = 320; // drawing area, in CSS pixels (and the strokes' coordinates)
+const CANVAS_SIZE = 320; // drawing area's width, in CSS pixels (and the strokes' coordinates)
+const WIDE_HEIGHT = 180; // a wide pad's height: 16:9, like a film frame
 const PENS = ["#1b2333", "#6b7280", "#5b5bd6", "#d6455b", "#c98a5a", "#1f8a70"];
 const SIZES = [
   { label: "Thin", size: 4 },
@@ -43,7 +44,7 @@ function strokePath(stroke: Stroke): Path2D {
 
 // Draw strokes onto a canvas, scaled to its size. Eraser strokes cut holes;
 // the white background is added underneath afterwards, so they show white.
-function paint(canvas: HTMLCanvasElement, strokes: Stroke[], scale: number) {
+function paint(canvas: HTMLCanvasElement, strokes: Stroke[], scale: number, height = CANVAS_SIZE) {
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -55,13 +56,14 @@ function paint(canvas: HTMLCanvasElement, strokes: Stroke[], scale: number) {
   }
   ctx.globalCompositeOperation = "destination-over"; // paint the background behind everything
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  ctx.fillRect(0, 0, CANVAS_SIZE, height);
   ctx.globalCompositeOperation = "source-over";
 }
 
 type SketchPadProps = {
   initialStrokes: unknown[]; // strokes saved last time, to keep drawing on
-  savedSize: number; // the saved picture's width and height, in pixels
+  savedSize: number; // the saved picture's width (and height, unless wide), in pixels
+  wide?: boolean; // a 16:9 frame instead of a square
   saveLabel?: string;
   photoLabel?: string;
   // Called with the finished picture (a JPEG data URL, "" if empty) and its strokes.
@@ -73,6 +75,7 @@ type SketchPadProps = {
 export default function SketchPad({
   initialStrokes,
   savedSize,
+  wide = false,
   saveLabel = "Save drawing",
   photoLabel = "Use a photo instead",
   onSave,
@@ -84,11 +87,12 @@ export default function SketchPad({
   const [pen, setPen] = useState(PENS[0]);
   const [size, setSize] = useState(SIZES[1].size);
   const scale = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+  const height = wide ? WIDE_HEIGHT : CANVAS_SIZE;
 
   // Redraw whenever the strokes change (sharp on high-resolution screens).
   useEffect(() => {
-    if (canvas.current) paint(canvas.current, current ? [...strokes, current] : strokes, scale);
-  }, [strokes, current, scale]);
+    if (canvas.current) paint(canvas.current, current ? [...strokes, current] : strokes, scale, height);
+  }, [strokes, current, scale, height]);
 
   // Where the pointer is, in drawing coordinates.
   function pointOf(e: PointerEvent<HTMLCanvasElement>): [number, number, number] {
@@ -116,8 +120,9 @@ export default function SketchPad({
   // Draw the strokes again at the saved size and hand back a JPEG.
   async function save() {
     const out = document.createElement("canvas");
-    out.width = out.height = savedSize;
-    paint(out, strokes, savedSize / CANVAS_SIZE);
+    out.width = savedSize;
+    out.height = Math.round((savedSize * height) / CANVAS_SIZE);
+    paint(out, strokes, savedSize / CANVAS_SIZE, height);
     await onSave(strokes.length ? out.toDataURL("image/jpeg", 0.85) : "", strokes);
   }
 
@@ -130,9 +135,9 @@ export default function SketchPad({
     <div className="stack">
       <canvas
         ref={canvas}
-        className="sketch-pad"
+        className={wide ? "sketch-pad sketch-pad-wide" : "sketch-pad"}
         width={CANVAS_SIZE * scale}
-        height={CANVAS_SIZE * scale}
+        height={height * scale}
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={end}
