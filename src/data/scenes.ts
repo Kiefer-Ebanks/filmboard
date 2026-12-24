@@ -87,6 +87,7 @@ export async function createScene(
     characterIds: input.characterIds ?? [],
     eventIds: input.eventIds ?? [],
     threadIds: [],
+    scriptId: null,
   });
 }
 
