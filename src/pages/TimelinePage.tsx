@@ -2,13 +2,15 @@
 // An idea's story timeline: everything that happens in the story world, in
 // the order it really happens (including backstory the audience never sees).
 //
-//   - Phone: a vertical line, read top to bottom.
-//   - Desktop: a horizontal line, read left to right, that scrolls sideways.
-//   - Type a title in "Add event" to add one at the end. To add one between
-//     two events, tap the small + in the gap between them.
+//   - Phone: a vertical line, read top to bottom. Tap anywhere on the line
+//     (or in a gap between cards) to add an event at that point. Drag the ⠿
+//     handle to reorder (hold it briefly first).
+//   - Desktop: a horizontal line with cards above and below it, which scrolls
+//     sideways (see components/TimelineAcross.tsx). Click anywhere on it to
+//     add an event at that point and on that side; drag cards to move them.
+//   - "Add event" at the bottom adds one at the end.
 //   - Each event can carry a story time ("Day 3", "Ten years earlier"). The
-//     label shows on the line wherever the time changes.
-//   - Drag the ⠿ handle to reorder (hold it briefly first on a phone).
+//     label shows wherever the time changes.
 //   - Tap an event to edit it in a sheet.
 //
 // The roadmap is the story's broad shape in telling order; this is the
@@ -25,19 +27,19 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import {
-  horizontalListSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type MouseEvent } from "react";
 import { useParams } from "react-router-dom";
 import PremiseStrip from "../components/PremiseStrip.tsx";
 import Sheet from "../components/Sheet.tsx";
 import TextField from "../components/TextField.tsx";
-import type { StoryEvent } from "../data/db.ts";
+import TimelineAcross from "../components/TimelineAcross.tsx";
+import type { EventSide, StoryEvent } from "../data/db.ts";
 import { addEvent, deleteEvent, moveEvent, updateEvent, useEvents } from "../data/events.ts";
 import { useIdea } from "../data/ideas.ts";
 import { useIsDesktop } from "../lib/useIsDesktop.ts";
@@ -45,31 +47,16 @@ import NotFoundPage from "./NotFoundPage.tsx";
 
 // ---------------------------------------------------------------------------
 // One event on the line. useSortable wires it into drag and drop.
+// (Phone layout; the desktop one is in components/TimelineAcross.tsx.)
 //   showTime: true when this event's story time differs from the one before,
 //             so the label appears only where time moves on.
-//   onAddBefore: the + in the gap just before this event.
 // ---------------------------------------------------------------------------
-function EventItem({
-  event,
-  showTime,
-  onOpen,
-  onAddBefore,
-}: {
-  event: StoryEvent;
-  showTime: boolean;
-  onOpen: () => void;
-  onAddBefore: () => void;
-}) {
+function EventItem({ event, showTime, onOpen }: { event: StoryEvent; showTime: boolean; onOpen: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: event.id });
   const style = { transform: CSS.Transform.toString(transform), transition };
 
   return (
     <li ref={setNodeRef} style={style} className={`tl-item ${isDragging ? "dragging" : ""}`}>
-      {/* The gap before this event: tap the + to slot a new event in here */}
-      <button type="button" className="tl-gap" aria-label={`Add an event before ${event.title}`} onClick={onAddBefore}>
-        <span aria-hidden="true">+</span>
-      </button>
-
       {/* The story time label, only where the time changes */}
       <span className="tl-time on-paper">{showTime ? event.storyTime : ""}</span>
 
@@ -192,7 +179,7 @@ function AddEventForm({
 }
 
 // What the sheet is showing: editing an event, or adding one at a position.
-type SheetState = { kind: "edit"; eventId: string } | { kind: "add"; atIndex: number } | null;
+type SheetState = { kind: "edit"; eventId: string } | { kind: "add"; atIndex: number; side?: EventSide } | null;
 
 export default function TimelinePage() {
   const { ideaId } = useParams();
@@ -216,7 +203,20 @@ export default function TimelinePage() {
   const timeLabels = [...new Set(events.map((event) => event.storyTime).filter(Boolean))];
   const editing = sheet?.kind === "edit" ? events.find((event) => event.id === sheet.eventId) : undefined;
 
-  // Called when you let go of a dragged event.
+  // Phone: a tap on the line or in a gap between cards adds an event there.
+  // The new event goes before the first card whose middle is below the tap.
+  function handleListTap(e: MouseEvent<HTMLOListElement>) {
+    const target = e.target as HTMLElement;
+    if (target.closest(".tl-card")) return; // a tap on a card opens it instead
+    const cards = [...e.currentTarget.querySelectorAll(".tl-card")];
+    const atIndex = cards.filter((card) => {
+      const rect = card.getBoundingClientRect();
+      return rect.top + rect.height / 2 < e.clientY;
+    }).length;
+    setSheet({ kind: "add", atIndex });
+  }
+
+  // Called when you let go of a dragged event (phone list).
   function handleDragEnd(drag: DragEndEvent) {
     const { active, over } = drag;
     if (!over || active.id === over.id) return;
@@ -241,37 +241,57 @@ export default function TimelinePage() {
       <h1 className="page-title on-paper">Timeline</h1>
 
       {events.length === 0 ? (
-        <div className="card stack">
-          <p>
-            Everything that happens in your story world, in the order it really happens, including backstory the
-            audience never sees. Start with whatever you know and fill the gaps later.
-          </p>
-          <AddEventForm timeLabels={timeLabels} initialTime="" onSubmit={(input) => addEvent(idea.id, input)} />
-        </div>
+        <>
+          <div className="card stack">
+            <p>
+              Everything that happens in your story world, in the order it really happens, including backstory the
+              audience never sees. Start with whatever you know and fill the gaps later.
+            </p>
+            <AddEventForm timeLabels={timeLabels} initialTime="" onSubmit={(input) => addEvent(idea.id, input)} />
+          </div>
+          {/* On desktop the empty line is already there to click on */}
+          {isDesktop ? (
+            <TimelineAcross
+              events={[]}
+              showTime={[]}
+              onOpen={() => {}}
+              onAdd={(atIndex, side) => setSheet({ kind: "add", atIndex, side })}
+              onMove={() => {}}
+            />
+          ) : null}
+        </>
       ) : (
         <>
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext
-              items={events.map((event) => event.id)}
-              strategy={isDesktop ? horizontalListSortingStrategy : verticalListSortingStrategy}
-            >
-              {/* The line itself. CSS turns it sideways on desktop, where the
-                  wrapper lets it scroll left and right. */}
-              <div className="timeline-scroll">
-                <ol className={isDesktop ? "timeline timeline-across" : "timeline timeline-down"}>
+          <p className="muted on-paper tl-hint">
+            {isDesktop
+              ? "Click anywhere above or below the line to add an event there. Drag cards to move them."
+              : "Tap anywhere on the line to add an event there."}
+          </p>
+          {isDesktop ? (
+            <TimelineAcross
+              events={events}
+              showTime={showTime}
+              onOpen={(eventId) => setSheet({ kind: "edit", eventId })}
+              onAdd={(atIndex, side) => setSheet({ kind: "add", atIndex, side })}
+              onMove={(eventId, toIndex, side) => moveEvent(idea.id, eventId, toIndex, side)}
+            />
+          ) : (
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+              <SortableContext items={events.map((event) => event.id)} strategy={verticalListSortingStrategy}>
+                {/* The line itself, drawn down the left in CSS */}
+                <ol className="timeline timeline-down" onClick={handleListTap}>
                   {events.map((event, index) => (
                     <EventItem
                       key={event.id}
                       event={event}
                       showTime={showTime[index]}
                       onOpen={() => setSheet({ kind: "edit", eventId: event.id })}
-                      onAddBefore={() => setSheet({ kind: "add", atIndex: index })}
                     />
                   ))}
                 </ol>
-              </div>
-            </SortableContext>
-          </DndContext>
+              </SortableContext>
+            </DndContext>
+          )}
 
           <div className="card">
             <AddEventForm
@@ -295,7 +315,7 @@ export default function TimelinePage() {
             initialTime={timeBefore(sheet.atIndex)}
             autoFocus
             onSubmit={async (input) => {
-              await addEvent(idea.id, { ...input, atIndex: sheet.atIndex });
+              await addEvent(idea.id, { ...input, atIndex: sheet.atIndex, side: sheet.side });
               setSheet(null);
             }}
           />

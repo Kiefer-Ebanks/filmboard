@@ -1118,35 +1118,6 @@ select.input {
   border-color: var(--accent);
 }
 
-/* The small + between two events. */
-.tl-gap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-}
-
-.tl-gap span {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1.5px dashed var(--accent);
-  background: var(--surface, #ffffff);
-  color: var(--accent);
-  font-weight: 700;
-  line-height: 19px;
-  text-align: center;
-  opacity: 0.55;
-}
-
-.tl-gap:hover span,
-.tl-gap:focus-visible span {
-  opacity: 1;
-}
-
 /* The story time label ("Day 3"), shown where the time moves on. */
 .tl-time {
   display: inline-block;
@@ -1208,6 +1179,7 @@ select.input {
 /* Phone: the line runs down the left, events hang off its right. */
 .timeline-down {
   padding-left: 36px;
+  cursor: pointer; /* the whole line is a place to tap */
 }
 
 .timeline-down::before {
@@ -1217,10 +1189,9 @@ select.input {
   width: 3px;
 }
 
-.timeline-down .tl-gap {
-  margin-left: -36px; /* the + sits on the line */
-  width: 35px;
-  height: 32px;
+/* The gaps between cards are part of the line too: tap one to add there. */
+.timeline-down .tl-item {
+  padding-top: var(--space-3);
 }
 
 .timeline-down .tl-time {
@@ -1232,59 +1203,117 @@ select.input {
   top: calc(50% - 6px);
 }
 
-/* Desktop: the line runs across, events hang below it, and it scrolls sideways. */
+.tl-hint {
+  font-size: 13px;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+/* Desktop: the line runs across with cards above and below it
+   (components/TimelineAcross.tsx works out where each card goes). */
 .timeline-scroll {
   overflow-x: auto;
-  padding-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
 }
 
-.timeline-across {
-  display: flex;
-  align-items: flex-start;
-  width: max-content;
+.ta-board {
+  position: relative;
   min-width: 100%;
-  padding-right: var(--space-5);
+  cursor: copy; /* click anywhere to add */
 }
 
-.timeline-across::before {
+.ta-line {
+  position: absolute;
   left: 0;
   right: 0;
-  top: 39px;
   height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.35;
 }
 
-.timeline-across .tl-item {
-  display: grid;
-  grid-template-columns: 32px 240px;
-  grid-template-rows: 28px 24px auto;
+.ta-stem {
+  position: absolute;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0.35;
 }
 
-.timeline-across .tl-gap {
-  grid-column: 1;
-  grid-row: 2;
+.ta-dot-hollow {
+  background: var(--bg);
+  border: 2px solid var(--accent);
 }
 
-.timeline-across .tl-time {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: end;
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.timeline-across .tl-card {
-  grid-column: 2;
-  grid-row: 3;
-  margin-top: var(--space-2);
-  min-height: 96px;
+.ta-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
+  gap: 4px;
+  overflow: hidden;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  cursor: grab;
+  touch-action: manipulation;
 }
 
-.timeline-across .tl-dot {
-  left: 20px;
-  top: -27px;
+.ta-card:hover {
+  border-color: var(--accent);
+}
+
+/* Above the line, a card hangs from its bottom edge; below, from its top. */
+.ta-above {
+  justify-content: flex-end;
+}
+
+.ta-card.dragging {
+  z-index: 3;
+  cursor: grabbing;
+  box-shadow: 0 8px 24px rgba(25, 35, 55, 0.18);
+  border-color: var(--accent);
+}
+
+.ta-summary {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The "add event here" marker that follows the pointer. */
+.ta-ghost {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 2px dashed var(--accent);
+  background: var(--surface);
+  pointer-events: none;
+}
+
+.ta-ghost-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.ta-ghost-above .ta-ghost-label {
+  bottom: 18px;
+}
+
+.ta-ghost-below .ta-ghost-label {
+  top: 18px;
 }
 
 /* ---- Mood board ---- */
