@@ -2576,3 +2576,9 @@ select.input {
 .compare-pick {
   width: auto;
 }
+
+/* The scene's name at the top of its writing tab */
+.writing-title {
+  margin: 0;
+  font-size: 20px;
+}

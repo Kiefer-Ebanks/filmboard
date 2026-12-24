@@ -42,6 +42,7 @@ export default function SceneWriting({
   const scripts = useSceneScripts(scene.id);
   const [openId, setOpenId] = useState<string | null>(null); // the draft on screen
   const [compareId, setCompareId] = useState<string>(""); // a draft shown beside it ("" = none)
+  const [deleting, setDeleting] = useState(false); // true after the first tap on Delete, asking to tap again
   if (!scripts) return null;
 
   const prose = idea.format === "short_story";
@@ -70,6 +71,9 @@ export default function SceneWriting({
   return (
     <div className={compare ? "writing comparing" : "writing"}>
       <div className="writing-main stack">
+        {/* Which scene this is, so you always know where you are */}
+        <h2 className="writing-title">{scene.title || "Untitled scene"}</h2>
+
         {/* The drafts, and what you can do with the one that's open */}
         <div className="draft-bar">
           <div className="segmented" role="tablist" aria-label="Drafts">
@@ -97,6 +101,21 @@ export default function SceneWriting({
               onClick={async () => setOpenId((await copyScript(scene, open)).id)}
             >
               Copy
+            </button>
+            {/* Delete takes two taps, so a draft isn't lost by accident */}
+            <button
+              type="button"
+              className="button button-danger"
+              onBlur={() => setDeleting(false)}
+              onClick={async () => {
+                if (!deleting) return setDeleting(true);
+                await deleteScript(open.id);
+                if (scene.scriptId === open.id) await updateScene(scene.id, { scriptId: null });
+                setDeleting(false);
+                setOpenId(null);
+              }}
+            >
+              {deleting ? "Tap again to delete" : "Delete"}
             </button>
             {scripts.length > 1 ? (
               <select
@@ -149,7 +168,7 @@ export default function SceneWriting({
         )}
 
         <details className="draft-settings">
-          <summary>Draft settings</summary>
+          <summary>Rename this draft</summary>
           <div className="stack">
             <TextField
               key={open.id}
@@ -157,17 +176,6 @@ export default function SceneWriting({
               value={open.title}
               onSave={(title) => updateScript(open.id, { title })}
             />
-            <button
-              type="button"
-              className="button button-danger"
-              onClick={async () => {
-                await deleteScript(open.id);
-                if (scene.scriptId === open.id) await updateScene(scene.id, { scriptId: null });
-                setOpenId(null);
-              }}
-            >
-              Delete this draft
-            </button>
           </div>
         </details>
       </div>
