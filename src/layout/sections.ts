@@ -9,14 +9,18 @@ export type IdeaSection = {
   label: string; // text shown in the tab bar and sidebar
   icon: IconName;
   phase: number; // build phase that fills this screen in (see the overhaul plan)
+  tab: boolean; // shown in the phone's bottom tab bar? (the sidebar shows every section)
 };
 
 export const IDEA_SECTIONS: IdeaSection[] = [
-  { path: "", label: "Overview", icon: "overview", phase: 1 },
-  { path: "roadmap", label: "Roadmap", icon: "roadmap", phase: 1 },
-  { path: "timeline", label: "Timeline", icon: "timeline", phase: 2 },
-  { path: "cast", label: "Cast", icon: "cast", phase: 3 },
-  { path: "scenes", label: "Scenes", icon: "scenes", phase: 4 },
+  // The overview isn't a tab on the phone: you reach it by tapping the idea's title.
+  { path: "", label: "Overview", icon: "overview", phase: 1, tab: false },
+  { path: "roadmap", label: "Roadmap", icon: "roadmap", phase: 1, tab: true },
+  { path: "timeline", label: "Timeline", icon: "timeline", phase: 2, tab: true },
+  { path: "cast", label: "Cast", icon: "cast", phase: 3, tab: true },
+  { path: "scenes", label: "Scenes", icon: "scenes", phase: 4, tab: true },
+  // Opened from the overview on a phone, to keep the tab bar to four tabs.
+  { path: "mood", label: "Mood board", icon: "mood", phase: 2, tab: false },
 ];
 
 // Width (in CSS pixels) where the layout switches from phone to desktop.

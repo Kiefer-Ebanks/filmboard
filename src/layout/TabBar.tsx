@@ -42,8 +42,8 @@ function Tab({
 export default function TabBar({ ideaId }: { ideaId?: string }) {
   const inboxCount = useInboxCount();
   if (ideaId) {
-    // Every section except the overview (slice(1)), split two on each side of the +.
-    const tabs = IDEA_SECTIONS.slice(1);
+    // The sections marked as tabs (see sections.ts), split two on each side of the +.
+    const tabs = IDEA_SECTIONS.filter((s) => s.tab);
     const left = tabs.slice(0, 2);
     const right = tabs.slice(2);
     return (

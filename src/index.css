@@ -1286,3 +1286,38 @@ select.input {
   left: 20px;
   top: -27px;
 }
+
+/* ---- Mood board ---- */
+
+/* The mood board page is all canvas, so it uses the full width. */
+.page-canvas {
+  max-width: none;
+  padding-bottom: var(--space-3);
+}
+
+.moodboard-tip {
+  font-size: 13px;
+}
+
+/* Excalidraw fills its parent, so the parent needs a real height: the
+   screen minus the top bar, page title and (on phone) the tab bar. */
+.moodboard-canvas {
+  height: calc(100dvh - 252px - var(--safe-top) - var(--safe-bottom));
+  min-height: 320px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+@media (min-width: 900px) {
+  .moodboard-canvas {
+    height: calc(100dvh - 150px);
+  }
+}
+
+.moodboard-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

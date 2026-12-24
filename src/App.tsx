@@ -25,6 +25,7 @@ import IdeaOverviewPage from "./pages/IdeaOverviewPage.tsx";
 import IdeasPage from "./pages/IdeasPage.tsx";
 import InboxPage from "./pages/InboxPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
+import MoodBoardPage from "./pages/MoodBoardPage.tsx";
 import NewIdeaPage from "./pages/NewIdeaPage.tsx";
 import NewNotePage from "./pages/NewNotePage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
@@ -64,6 +65,8 @@ export default function App() {
                   <Route key="roadmap" path="roadmap" element={<RoadmapPage />} />
                 ) : s.path === "timeline" ? (
                   <Route key="timeline" path="timeline" element={<TimelinePage />} />
+                ) : s.path === "mood" ? (
+                  <Route key="mood" path="mood" element={<MoodBoardPage />} />
                 ) : (
                   <Route key={s.path} path={s.path} element={<ComingSoonPage title={s.label} phase={s.phase} />} />
                 ),
