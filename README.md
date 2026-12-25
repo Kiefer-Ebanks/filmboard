@@ -2,6 +2,8 @@
 
 FilmBoard is a place to plan a film or a short story, from the idea's inception to a finished script and a shot list.
 
+**Open it here: [filmboard-real.vercel.app](https://filmboard-real.vercel.app/)**
+
 It works in any web browser on a computer, and you can install it on your phone like a normal app as a pwa. Everything you write saves straight away on your device, even with no signal, and syncs to your other devices when you're back online.
 
 ## What you can do with it
@@ -40,7 +42,7 @@ The little cloud icon at the top shows whether everything has synced. If you're 
 
 ## How to install it
 
-Open the FilmBoard website, sign in, then:
+Open the FilmBoard website at **[filmboard-real.vercel.app](https://filmboard-real.vercel.app/)**, sign in, then:
 
 - **iPhone or iPad:** in Safari, tap the **Share** button, then **Add to Home Screen**. Open FilmBoard from your home screen from then on. An installed app keeps your work saved more reliably than a Safari tab.
 - **Android:** in Chrome, open the **⋮** menu and tap **Install app**. You can then share text or links from other apps straight into FilmBoard's Inbox.
