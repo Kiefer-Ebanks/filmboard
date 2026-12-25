@@ -1,21 +1,21 @@
 # FilmBoard
 
-FilmBoard is a place to plan a film or a short story, from the first spark of an idea to a finished script and a shot list.
+FilmBoard is a place to plan a film or a short story, from the idea's inception to a finished script and a shot list.
 
-It works in any web browser on a computer, and you can install it on your phone like a normal app. Everything you write saves straight away on your device, even with no signal, and syncs to your other devices when you're back online.
+It works in any web browser on a computer, and you can install it on your phone like a normal app as a pwa. Everything you write saves straight away on your device, even with no signal, and syncs to your other devices when you're back online.
 
 ## What you can do with it
 
 Each story starts as an **idea**, which is either a **film** or a **short story**. Inside an idea you have:
 
 - **Overview**: the title, logline and premise, the format, and how far along it is.
-- **Roadmap**: the big beats of your story, laid out with a structure you choose (Save the Cat, Hero's Journey, Story Circle and more), or your own.
-- **Timeline**: the events of your story in the order they happen. Tap anywhere on the line to add one, drag them around, and label when they happen ("Day 3", "Ten years earlier").
-- **Mood board**: a free canvas for pictures, sketches and notes.
-- **Cast**: a page for each character with a portrait you can draw or upload, their arc across the story, and a relationship board showing how characters feel about each other and how that changes.
+- **Roadmap**: the big beats of your story. You can start out with a story structure template you choose (Save the Cat, Hero's Journey, Story Circle and more), or your own.
+- **Timeline**: the events of your story in the order they happen. Tap anywhere on the timeline to add an event, and you drag the current ones around. Also you label when they happen.
+- **Mood board**: a free canvas for pictures, sketches and notes that inspire your story.
+- **Cast**: a page for each character with a portrait you can draw or upload, their arc across the story, and a relationship board showing how characters connect to each other and how that changes.
 - **Scenes**: a corkboard of scene cards with locations, time of day and subplots. Each scene has its own writing space: a screenplay editor for films, or a prose editor for short stories. You can keep several drafts and compare them side by side.
-- **Revisions**: fix notes pinned to lines you want to rework (highlighted in yellow), snapshots you can go back to, and checks that catch continuity slips.
-- **Production** (films only): a shot list for every scene, storyboard frames you can sketch with your finger, a breakdown of who and what each scene needs, and props.
+- **Revisions**: fix notes pinned to lines you want to rework, snapshots you can go back to, and checks that catch continuity slips.
+- **Production** (films only): a shot list for every scene, storyboard frames you can sketch with your finger or upload photos of, and a breakdown of who and what each scene needs, and props.
 
 You can also jot down a quick **note** at any time with the **+** button. It goes to your **Inbox**, where you can later turn it into an idea, a beat, an event, a character or a scene.
 
