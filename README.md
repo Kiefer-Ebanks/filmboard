@@ -1,107 +1,51 @@
 # FilmBoard
 
-Plan a film or short story from the first idea to the finished script.
-FilmBoard runs in the browser on desktop and installs to your phone's home screen as an app (a PWA).
-It is **local-first**: everything saves on your device straight away, works with no signal, and syncs to the cloud when you're online.
+FilmBoard is a place to plan a film or a short story, from the idea's inception to a finished script and a shot list.
 
-## Run it locally
+**Open it here: [filmboard-real.vercel.app](https://filmboard-real.vercel.app/)**
 
-```bash
-npm install
-npm run dev
-```
+It works in any web browser on a computer, and you can install it on your phone like a normal app as a pwa. Everything you write saves straight away on your device, even with no signal, and syncs to your other devices when you're back online.
 
-Then open the address Vite prints (usually http://localhost:5173).
-Until you connect Supabase (below), the app runs in "this device only" mode: everything works, nothing syncs.
+## What you can do with it
 
-## Scripts
+Each story starts as an **idea**, which is either a **film** or a **short story**. Inside an idea you have:
 
-| Command           | What it does                                          |
-| ----------------- | ----------------------------------------------------- |
-| `npm run dev`     | Starts the dev server with live reload                |
-| `npm run build`   | Type-checks and builds the app into `dist/`           |
-| `npm run preview` | Serves the built `dist/` folder to try it out         |
-| `npm test`        | Runs the automated tests                              |
-| `npm run lint`    | Checks the code for common mistakes                   |
-| `npm run icons`   | Regenerates every app icon from `public/logo.svg`     |
+- **Overview**: the title, logline and premise, the format, and how far along it is.
+- **Roadmap**: the big beats of your story. You can start out with a story structure template you choose (Save the Cat, Hero's Journey, Story Circle and more), or your own.
+- **Timeline**: the events of your story in the order they happen. Tap anywhere on the timeline to add an event, and you drag the current ones around. Also you label when they happen.
+- **Mood board**: a free canvas for pictures, sketches and notes that inspire your story.
+- **Cast**: a page for each character with a portrait you can draw or upload, their arc across the story, and a relationship board showing how characters connect to each other and how that changes.
+- **Scenes**: a corkboard of scene cards with locations, time of day and subplots. Each scene has its own writing space: a screenplay editor for films, or a prose editor for short stories. You can keep several drafts and compare them side by side.
+- **Revisions**: fix notes pinned to lines you want to rework, snapshots you can go back to, and checks that catch continuity slips.
+- **Production** (films only): a shot list for every scene, storyboard frames you can sketch with your finger or upload photos of, and a breakdown of who and what each scene needs, and props.
 
-## How the code is organised
+You can also jot down a quick **note** at any time with the **+** button. It goes to your **Inbox**, where you can later turn it into an idea, a beat, an event, a character or a scene.
 
-```
-src/
-  main.tsx              starts the app
-  App.tsx               which screen shows for which URL
-  index.css             design tokens (colours, fonts, spacing) and all styles
-  auth/                 login state and the guard that keeps pages behind login
-  components/           small reusable pieces (icons, doodle background, sync badge)
-  data/                 the on-device database, the outbox and sync
-  layout/               the app shell: top bar, phone tab bar, desktop sidebar
-  lib/supabase.ts       the connection to Supabase
-  pages/                one file per screen
-supabase/migrations/    the cloud database's tables and security rules (SQL)
-.github/workflows/      the daily job that keeps Supabase awake
-```
+When you're ready to share your work, you can export:
 
-How saving works: a screen calls a function in `src/data/` (like `createIdea`), which saves the record on the device and adds an entry to the **outbox**. `SyncProvider` notices and, when online, `sync.ts` sends the outbox to Supabase and pulls changes made on your other devices. If two devices edited the same thing offline, the newer edit wins.
+- a properly formatted **screenplay PDF** or a **Fountain** file (for films),
+- a **manuscript PDF** (for short stories),
+- a **shot list** and **storyboard** PDF (for films).
 
-## One-time setup: Supabase (database and login)
+## How to use it
 
-Supabase is free and needs no server of your own.
+1. **Sign in** with your email and password.
+2. Tap **New idea**, give it a name, and choose film or short story.
+3. Start wherever you like. Many people begin with the **Overview** (logline and premise), then sketch the **Roadmap**, then fill in the **Timeline** and **Cast**.
+4. When you know your scenes, add them under **Scenes** and start writing in each scene's **Script** (or **Draft**) tab.
+5. Use **Revisions** to leave yourself notes as you reread, and **Production** to plan the shoot.
+6. Export your script or shot list from the **Script** page or the **Production** page.
 
-1. Sign up at [supabase.com](https://supabase.com) and create a **new project** (any name, e.g. `filmboard`; pick the region nearest you; save the database password somewhere safe).
-2. **Create the tables.** In the project, open **SQL Editor**, click **New query**, paste the whole of the first file in `supabase/migrations/`, and press **Run**. Then do the same for each following file, in filename order.
-3. **Turn off public sign-ups**, so only you can have an account: **Authentication > Sign In / Providers > Email**, keep Email enabled, and switch **off** "Allow new users to sign up".
-4. **Create your account:** **Authentication > Users > Add user > Create new user**, enter your email and a password, and tick **Auto Confirm User**.
-5. **Allow the app's addresses** for password-reset emails: **Authentication > URL Configuration**. Set **Site URL** to your Vercel address (step below) and add `http://localhost:5173/**` under **Redirect URLs**.
-6. **Copy the two settings into the app.** Copy `.env.example` to a new file named `.env.local` and fill in:
-   - `VITE_SUPABASE_URL`: **Project Settings > Data API > Project URL**
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`: **Project Settings > API Keys**, the **publishable** key (`sb_publishable_...`)
+Search (the magnifying glass, or Ctrl/Cmd + K on a computer) finds any idea, character, scene or event.
 
-   Restart `npm run dev` and sign in.
+The little cloud icon at the top shows whether everything has synced. If you're offline, keep working: your changes are saved on the device and sent as soon as you're back online.
 
-### About keys
+## How to install it
 
-Only the **publishable** key goes in the app. It is meant to be public: the security rules in the SQL file (Row Level Security) mean it can only ever read or change the rows of whoever is logged in.
-Never put the **secret** key (`sb_secret_...`) or the old `service_role` key in this app or in git. `.env.local` is already ignored by git.
+Open the FilmBoard website at **[filmboard-real.vercel.app](https://filmboard-real.vercel.app/)**, sign in, then:
 
-## Updating the database for a new phase
+- **iPhone or iPad:** in Safari, tap the **Share** button, then **Add to Home Screen**. Open FilmBoard from your home screen from then on. An installed app keeps your work saved more reliably than a Safari tab.
+- **Android:** in Chrome, open the **⋮** menu and tap **Install app**. You can then share text or links from other apps straight into FilmBoard's Inbox.
+- **Windows, Mac or Linux:** in Chrome or Edge, click the install icon at the right of the address bar. In Safari on a Mac, choose **File > Add to Dock**. You can also just use it in a browser tab.
 
-Some phases add a new file to `supabase/migrations/`. Run it in the Supabase SQL Editor (paste it and press Run) **before** merging that phase into `main`, because merging puts the new app live straight away and the new app expects the new tables. Migrations only add things, so running one early never breaks the live app.
-
-| File | Phase | Adds |
-| ---- | ----- | ---- |
-| `20261220000000_ideas.sql` | 0 | ideas table, sync helpers, security rules |
-| `20261222000000_phase1_premise_beats_notes.sql` | 1 | premise fields, pin and archive on ideas; beats; notes |
-| `20261222010000_purge_deleted_rows.sql` | 1 | daily job that permanently removes deleted rows after 30 days |
-| `20261222020000_idea_template.sql` | 1 | remembers which roadmap template each idea uses |
-| `20261224000000_phase2_events_moodboards.sql` | 2 | timeline events, mood boards and their pictures; clean-up job covers them |
-| `20261224010000_event_side.sql` | 2 | which side of the timeline's line each event sits on |
-| `20261224020000_phase3_cast_relationships.sql` | 3 | characters, who's in each event, relationship lines and their changes |
-| `20261224030000_phase4_scenes.sql` | 4 | scenes, locations, threads (subplots) and scene pictures; threads on events |
-| `20261224040000_phase5_scripts.sql` | 5 | scene drafts (screenplay lines or prose), and which draft counts |
-| `20261224050000_phase6_revisions.sql` | 6 | snapshots of drafts, and revision notes |
-| `20261224060000_phase7_production.sql` | 7 | shot lists with storyboard frames, props, and the props each scene needs |
-| `20261224070000_shot_names.sql` | 7 | your own names for shots |
-
-## One-time setup: Vercel (hosting)
-
-1. Sign in at [vercel.com](https://vercel.com) with GitHub and click **Add New > Project**, then import this repo. Vercel detects Vite by itself.
-2. Before deploying, open **Environment Variables** and add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` with the same values as `.env.local`.
-3. Deploy. Every pull request also gets its own preview link you can open on your phone.
-
-`vercel.json` holds the hosting settings:
-
-- **rewrites**: any URL without a file extension (like `/ideas/abc/timeline`) serves `index.html`, so React Router can show the right screen when you open a link directly.
-- **headers**: `sw.js` (the service worker) is never cached by the browser, so new versions are picked up straight away; the manifest is sent with its proper content type.
-
-## Keeping the free Supabase project awake
-
-Supabase pauses free projects after 7 days without activity. `.github/workflows/keep-supabase-awake.yml` pings it once a day.
-Add two secrets in GitHub (**Settings > Secrets and variables > Actions > New repository secret**): `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. You can test it from the **Actions** tab with **Run workflow**.
-If a project ever does pause, resume it from the Supabase dashboard; nothing is lost.
-
-## Installing on your phone
-
-- **iPhone:** open the site in Safari, tap **Share**, then **Add to Home Screen**. Install it rather than using a Safari tab: Safari may clear a website's saved data if you don't visit it for a while, and installed apps are far less likely to be cleared. Once synced, your work is also safe in Supabase.
-- **Android:** in Chrome, open the ⋮ menu and tap **Install app**.
-- **Desktop:** in Chrome or Edge, click the install icon in the address bar; in Safari on a Mac, **File > Add to Dock**.
+FilmBoard updates itself. When a new version is out, it picks it up the next time you open it or come back to it.
